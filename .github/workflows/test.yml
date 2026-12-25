@@ -1,0 +1,20 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: mood
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo systemctl start mysql
+      - run: mysql -uroot -proot < database.sql
+      - run: npm ci
+      - run: npm run check
+      - run: CHROME_PATH=$(which google-chrome) npm test

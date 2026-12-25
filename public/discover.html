@@ -62,6 +62,9 @@
 
     @media(max-width:768px){.discover-hero,.results-section{padding-left:24px;padding-right:24px}.search-wrap{flex-direction:column}.search-btn{padding:14px}.discover-h1{font-size:52px}}
   </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#04020e">
 </head>
 <body>
 <div class="bg-orb1"></div>
@@ -78,6 +81,7 @@
     <a href="live.html">Live Stage</a>
     <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
+    <a href="studio.html">Play</a>
   </nav>
 </header>
 
@@ -127,6 +131,7 @@
 
 <audio id="audioEl"></audio>
 
+<script src="mw-util.js"></script>
 <script>
 let allTracks=[], filteredTracks=[], currentMood='', currentIdx=-1, isPlaying=false;
 const audioEl=document.getElementById('audioEl');
@@ -156,8 +161,8 @@ function render(){
     <div class="result-card" data-i="${i}">
       <div class="result-art">🎵</div>
       <div class="result-info">
-        <div class="result-title">${t.title}</div>
-        <div class="result-artist">${t.artist||'Unknown'} · <span style="color:rgba(217,70,239,.7)">${t.mood}</span></div>
+        <div class="result-title">${esc(t.title)}</div>
+        <div class="result-artist">${esc(t.artist||'Unknown')} · <span style="color:rgba(217,70,239,.7)">${esc(t.mood)}</span></div>
       </div>
       <div class="result-play-btn" data-i="${i}">▶</div>
     </div>`).join('');
@@ -171,8 +176,8 @@ function render(){
 }
 
 function playTrack(i){
-  const t=filteredTracks[i];currentIdx=i;
-  audioEl.src=t.audio_url;audioEl.load();audioEl.play();isPlaying=true;
+  const t=filteredTracks[i];if(!t)return;currentIdx=i;
+  audioEl.src=t.audio_url;audioEl.load();audioEl.play().catch(()=>{isPlaying=false;});isPlaying=true;
   // Update play buttons
   resultsGrid.querySelectorAll('.result-play-btn').forEach((b,j)=>{b.textContent=j===i?'⏸':'▶';});
 }
@@ -202,5 +207,9 @@ document.getElementById('searchInput').addEventListener('keydown',e=>{
 loadAll();
 </script>
 <script src="mw-cursor.js"></script>
+<script src="mw-player.js"></script>
+<script src="mw-lists.js"></script>
+<script src="mw-merge.js"></script>
+<script src="mw-account.js"></script>
 </body>
 </html>

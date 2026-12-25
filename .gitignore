@@ -25,3 +25,6 @@ Thumbs.db
 # Logs
 logs/
 *.log
+*.mp3
+!public/samples/**/*.mp3
+*.m4a

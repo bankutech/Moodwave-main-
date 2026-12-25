@@ -1,0 +1,94 @@
+html, body { overflow-x: hidden; }
+.studio { padding: 100px clamp(12px, 4vw, 60px) 140px; color: #fff; font-family: 'Syne', sans-serif; }
+.studio [hidden] { display: none !important; }
+.studio h1 { font: 800 clamp(40px, 8vw, 104px)/.92 'Syne', sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+.studio h1 em { font: italic 300 1em 'Cormorant Garamond', serif; text-transform: none; color: #d946ef; }
+.tabs, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 14px; }
+.pill { min-height: 40px; padding: 0 16px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.68); font: 11px 'DM Mono', monospace; letter-spacing: 1px; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.pill:hover { color: #fff; background: rgba(255,255,255,.07); }
+.pill[aria-pressed="true"], .pill[aria-selected="true"] { border-color: #d946ef; color: #fff; background: rgba(217,70,239,.16); }
+.pill:disabled { opacity: .35; cursor: default; }
+.pill small { margin-left: 8px; opacity: .45; }
+.pill-sm { min-height: 30px; padding: 0 10px; font-size: 10px; }
+.tools label { display: flex; align-items: center; gap: 8px; font: 11px 'DM Mono', monospace; color: rgba(255,255,255,.55); }
+.tools input[type=number], .tools select { background: #0c0818; color: #fff; border: 1px solid rgba(255,255,255,.14); padding: 8px; font: 12px 'DM Mono', monospace; }
+.tools input[type=number] { width: 58px; }
+.tools input[type=range] { accent-color: #d946ef; }
+.note, #loading, #tabStatus { font: 11px/1.6 'DM Mono', monospace; color: rgba(255,255,255,.45); }
+
+.mw-tag { display: inline-flex; align-items: center; padding: 4px 10px; border: 1px solid rgba(217,70,239,.35); background: rgba(217,70,239,.09); color: #f0abfc; font: 10px 'DM Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; }
+
+/* Piano */
+.keys-shell { padding: 22px 12px 14px; background: linear-gradient(#1b1622, #07050c); border: 1px solid rgba(255,255,255,.1); perspective: 900px; }
+#keys { position: relative; height: clamp(200px, 36vh, 320px); touch-action: none; user-select: none; -webkit-user-select: none; transform: rotateX(8deg); transform-origin: top; border-top: 3px solid #d946ef; }
+.key { position: absolute; top: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; padding: 0 0 8px; cursor: pointer; border: 0; font: 10px 'DM Mono', monospace; }
+.key b { visibility: hidden; font-weight: 400; }
+.labelled .key b { visibility: visible; }
+.key i { font-style: normal; opacity: .4; }
+.key.white { height: 100%; background: linear-gradient(#e8e4da, #fbf9f3 70%); color: #111; border-right: 1px solid #8d887c; border-radius: 0 0 5px 5px; box-shadow: inset 0 -7px 0 #cfc9ba; }
+.key.black { height: 62%; z-index: 2; background: linear-gradient(#050507, #26232d); color: #fff; border-radius: 0 0 4px 4px; box-shadow: 0 5px 8px rgba(0,0,0,.55), inset 0 -8px 0 #111015; }
+.key.white.down { background: #f0c7f7; box-shadow: inset 0 -2px 0 #cfc9ba; }
+.key.black.down { background: #8a2399; box-shadow: inset 0 -2px 0 #111015; }
+
+/* Guitar Studio 3D Stage */
+.guitar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fb3d-shell { background: radial-gradient(circle at 50% 0%, rgba(217,70,239,.12), rgba(8,5,18,.95) 68%); border: 1px solid rgba(255,255,255,.1); margin-bottom: 14px; }
+.fb3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.fb3d-cams { display: flex; gap: 6px; flex-wrap: wrap; }
+#fretboard3d { width: 100%; height: clamp(230px, 36vh, 360px); position: relative; touch-action: none; }
+#fretboard3d canvas { display: block; width: 100%; height: 100%; }
+.fb3d-fallback { padding: 48px 20px; text-align: center; font: 12px 'DM Mono', monospace; color: rgba(255,255,255,.6); }
+.fb3d-hud { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,.07); background: rgba(4,2,14,.65); font: 11px 'DM Mono', monospace; }
+.fb3d-hud span { color: rgba(255,255,255,.4); margin-right: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.fb3d-hud strong { color: #ffcc33; font-weight: 400; }
+.fb3d-hud div:last-child strong { color: #00c8ff; }
+
+.transport-bar { padding: 12px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.08); }
+.backing-bar { padding: 10px 12px; background: rgba(0,200,255,.03); border: 1px solid rgba(0,200,255,.16); }
+.backing-bar select { max-width: 240px; }
+.file-pill { cursor: pointer; display: inline-flex; align-items: center; }
+.seek-wrap { flex: 1 1 180px; }
+.seek-wrap input { width: 100%; }
+
+#highway { display: block; width: 100%; height: 176px; background: #080512; border: 1px solid rgba(255,255,255,.1); cursor: pointer; }
+#tabText { width: 100%; min-height: 140px; background: #080512; color: #e9e4f5; border: 1px solid rgba(255,255,255,.12); padding: 12px; font: 12px/1.5 'DM Mono', monospace; white-space: pre; }
+
+/* Practice Mode */
+.practice-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+.practice-card { background: rgba(12,8,24,.75); border: 1px solid rgba(255,255,255,.1); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.practice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.practice-target { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(217,70,239,.25); }
+.practice-label { font: 10px 'DM Mono', monospace; letter-spacing: 1.2px; text-transform: uppercase; color: #00c8ff; margin-bottom: 4px; }
+.practice-prompt { font: 700 18px/1.3 'Syne', sans-serif; color: #fff; margin-bottom: 4px; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.practice-feedback { padding: 10px 14px; background: rgba(0,200,255,.07); border-left: 2px solid #00c8ff; font: 12px 'DM Mono', monospace; color: #e0f2fe; }
+.practice-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.practice-stats > div { padding: 10px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 4px; }
+.practice-stats span { font: 10px 'DM Mono', monospace; color: rgba(255,255,255,.45); text-transform: uppercase; }
+.practice-stats b { font: 700 18px 'Syne', sans-serif; color: #ffcc33; }
+.practice-history { display: flex; flex-direction: column; gap: 8px; }
+.history-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.06); font: 11px 'DM Mono', monospace; }
+
+/* Song Library */
+.lib-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+#libSearch { flex: 1 1 260px; min-height: 40px; padding: 0 14px; background: #0c0818; color: #fff; border: 1px solid rgba(255,255,255,.14); font: 12px 'DM Mono', monospace; }
+.lib-recent { padding: 14px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.08); margin-bottom: 16px; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.lib-card { background: rgba(12,8,24,.75); border: 1px solid rgba(255,255,255,.1); padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
+.lib-card:hover { border-color: rgba(217,70,239,.5); }
+.lib-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.lib-card h3 { font: 700 17px/1.2 'Syne', sans-serif; margin-top: 8px; }
+.lib-fav { min-width: 40px; padding: 0; text-align: center; font-size: 16px; }
+.lib-meta { display: flex; flex-wrap: wrap; gap: 10px; font: 10px 'DM Mono', monospace; color: rgba(255,255,255,.5); text-transform: uppercase; }
+.lib-techs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tech-chip { padding: 3px 8px; background: rgba(0,200,255,.08); border: 1px solid rgba(0,200,255,.25); color: #7dd3fc; font: 10px 'DM Mono', monospace; }
+.lib-actions { margin-top: auto; padding-top: 6px; }
+
+@media (max-width: 900px) {
+  .practice-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .key b, .key i { font-size: 8px; }
+  .key i { display: none; }
+  .fb3d-hud { grid-template-columns: 1fr; }
+}

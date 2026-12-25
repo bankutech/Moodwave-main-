@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play — MoodWave</title>
+  <meta name="description" content="Play piano and interactive 3D guitar in your browser, learn chords and techniques, and practise guitar tabs.">
+  <link rel="stylesheet" href="mw-global.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#04020e">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body data-instrument>
+<header class="mw-header">
+  <a href="index.html" class="logo">
+    <div class="logo-sq">🎵</div>
+    MoodWave
+  </a>
+  <nav class="mw-nav">
+    <a href="index.html">Home</a>
+    <a href="mood.html">Vibe Check</a>
+    <a href="player.html">Player</a>
+    <a href="discover.html">Discover</a>
+    <a href="live.html">Live Stage</a>
+    <a href="about.html">About</a>
+    <a href="visualizer.html">Visualizer</a>
+    <a href="studio.html" class="active">Play</a>
+  </nav>
+</header>
+<main class="studio">
+  <h1>Play it <em>yourself.</em></h1>
+  <div class="tabs" role="tablist">
+    <button class="pill" role="tab" data-tab="piano">Piano</button>
+    <button class="pill" role="tab" data-tab="guitar">Guitar Studio</button>
+    <span id="loading" role="status"></span>
+  </div>
+
+  <section data-panel="piano">
+    <div class="tools">
+      <button class="pill" id="octDown">◂ Octave</button>
+      <span class="note" id="range"></span>
+      <button class="pill" id="octUp">Octave ▸</button>
+      <button class="pill" id="sustain" aria-pressed="false">Sustain</button>
+      <button class="pill" id="labels" aria-pressed="false">Note names</button>
+      <button class="pill" id="record" aria-pressed="false">● Record</button>
+      <button class="pill" id="playback" disabled>▶ Play take</button>
+      <button class="pill" id="midi">Connect MIDI</button>
+    </div>
+    <div class="keys-shell"><div id="keys"></div></div>
+    <p class="note">Z–M plays the low octave, Q–P the higher one. Hold Space to sustain. Arrow keys change octave. Press lower on a key to play louder.</p>
+  </section>
+
+  <section data-panel="guitar" hidden>
+    <div class="guitar-top">
+      <div class="tools" style="margin:0">
+        <button type="button" class="pill" data-subtab="stage" aria-pressed="true">3D Stage &amp; Tab</button>
+        <button type="button" class="pill" data-subtab="practice" aria-pressed="false">Practice Mode</button>
+        <button type="button" class="pill" data-subtab="library" aria-pressed="false">Song Library</button>
+      </div>
+      <span class="mw-tag" id="activeSongTitle">Obsidian Arpeggio · 88 BPM</span>
+    </div>
+
+    <!-- 3D Fretboard Stage (shared across Stage & Practice) -->
+    <div class="fb3d-shell">
+      <div class="fb3d-bar">
+        <span class="note" id="hudHover">Drag to orbit · Click any string &amp; fret to pluck</span>
+        <div class="fb3d-cams">
+          <button type="button" class="pill pill-sm" data-cam="player" aria-pressed="true">Player View</button>
+          <button type="button" class="pill pill-sm" data-cam="top" aria-pressed="false">Top-Down</button>
+          <button type="button" class="pill pill-sm" data-cam="bridge" aria-pressed="false">Bridge</button>
+        </div>
+      </div>
+      <div id="fretboard3d" aria-label="Interactive 3D guitar fretboard"></div>
+      <div class="fb3d-hud">
+        <div><span>Now</span><strong id="hudCurrent">—</strong></div>
+        <div><span>Next</span><strong id="hudNext">—</strong></div>
+      </div>
+    </div>
+
+    <!-- Subpanel: Stage & Tab Player -->
+    <div data-subpanel="stage">
+      <div class="tools" id="chords"></div>
+      <div class="tools">
+        <button type="button" class="pill" id="strumDown">Strum ↓</button>
+        <button type="button" class="pill" id="strumUp">Strum ↑</button>
+        <button type="button" class="pill" id="strumArp">Arpeggio</button>
+        <label>Tone
+          <select id="toneSelect">
+            <option value="acoustic">Acoustic</option>
+            <option value="electric">Electric</option>
+            <option value="classical">Classical</option>
+          </select>
+        </label>
+        <label>Tuning <select id="tuningSelect"></select></label>
+        <label>Capo <input type="range" id="capo" min="0" max="7" value="0"><span id="capoOut">off</span></label>
+      </div>
+
+      <div class="tools transport-bar">
+        <button type="button" class="pill" id="tabPlay" aria-pressed="false">▶ Play tab</button>
+        <button type="button" class="pill" id="tabRestart">⟲ Restart</button>
+        <label class="seek-wrap">Seek <input type="range" id="tabSeek" min="0" max="64" value="0"></label>
+        <label>Speed <input type="range" id="speed" min="25" max="125" step="5" value="100"><span id="speedOut">100%</span></label>
+        <label>Loop bar <input type="number" id="loopFrom" min="1"> to <input type="number" id="loopTo" min="1"></label>
+        <button type="button" class="pill" id="countIn" aria-pressed="false">Count-in</button>
+        <button type="button" class="pill" id="bassToggle" aria-pressed="true">4-Str Bass</button>
+      </div>
+
+      <div class="tools backing-bar">
+        <label>Backing Song
+          <select id="backingSong">
+            <option value="">None (Guitar only)</option>
+          </select>
+        </label>
+        <label class="pill file-pill">
+          + Local MP3/WAV
+          <input type="file" id="backingFile" accept="audio/*" hidden>
+        </label>
+        <label>Guitar Vol <input type="range" id="guitarVol" min="0" max="100" value="100"><span id="guitarVolOut">100%</span></label>
+        <label>Song Vol <input type="range" id="backingVol" min="0" max="100" value="70"><span id="backingVolOut">70%</span></label>
+        <label>Offset ms <input type="number" id="backingOffset" min="-5000" max="5000" step="50" value="0"></label>
+        <span class="note" id="backingStatus"></span>
+      </div>
+
+      <canvas id="highway" role="img" aria-label="Scrolling guitar tab"></canvas>
+      <p class="note">Click anywhere on the tab highway to seek. Keys 1–9 pick a chord, ↓ / ↑ strums, Space plays/pauses. Supports h (hammer-on), p (pull-off), / \ (slide), b (bend), ~ (vibrato), x (palm mute).</p>
+
+      <div class="tools">
+        <button type="button" class="pill" id="loadTab">Load pasted tab</button>
+        <span id="tabStatus" role="status"></span>
+      </div>
+      <textarea id="tabText" spellcheck="false" aria-label="Paste six-line guitar tab"></textarea>
+    </div>
+
+    <!-- Subpanel: Practice Mode -->
+    <div data-subpanel="practice" id="practicePanel" hidden></div>
+
+    <!-- Subpanel: Song Library -->
+    <div data-subpanel="library" id="libraryPanel" hidden></div>
+  </section>
+</main>
+<script type="module" src="studio/main.js"></script>
+<script src="mw-cursor.js"></script>
+<script src="mw-player.js"></script>
+<script src="mw-lists.js"></script>
+<script src="mw-merge.js"></script>
+<script src="mw-account.js"></script>
+</body>
+</html>

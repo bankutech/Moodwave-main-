@@ -129,3 +129,50 @@ footer.mw-footer {
   .mw-section { padding: 60px 24px; }
   footer.mw-footer { flex-direction: column; gap: 12px; text-align: center; padding: 30px 20px; }
 }
+
+@media (max-width: 768px) {
+  html body header.mw-header { gap: 12px; }
+  html body header.mw-header .logo { flex-shrink: 0; }
+  html body header.mw-header nav.mw-nav { min-width: 0; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  html body header.mw-header nav.mw-nav a { flex-shrink: 0; white-space: nowrap; }
+  html body .mood-hero { grid-template-columns: minmax(0, 1fr); }
+  html body .mood-hero .hero-mood { font-size: clamp(34px, 11vw, 72px); }
+  html body .mood-hero .hero-orb { max-width: 100%; }
+  html body .vibe-wrap { grid-template-columns: minmax(0, 1fr); }
+  html body .vibe-wrap .vibe-heading { font-size: clamp(40px, 13vw, 72px); }
+  html body .dbms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .dbms-name { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 600px) {
+  html body .col:not(.active) { flex: 0 0 0; min-width: 0; padding: 0; border: 0; overflow: hidden; }
+  html body .col.active { min-width: 0; }
+  html body .mood-toast { left: 16px; right: 16px; width: auto; }
+  html body .mood-toast:not(.show):not(.active):not(.visible) { visibility: hidden; }
+}
+
+@media (max-width: 600px) {
+  html body .mood-hero .hero-mood { font-size: clamp(30px, 9.4vw, 72px); }
+  html body .footer { flex-wrap: wrap; height: auto; row-gap: 10px; padding: 10px 12px; justify-content: center; }
+  html body .footer .f-tabs { width: 100%; order: 3; overflow-x: auto; gap: 14px; scrollbar-width: none; }
+  html body .footer .f-tab { flex-shrink: 0; }
+}
+
+html body button.chip:not(.active) { background: transparent; border: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .55); }
+html body button.chip:not(.active):hover { color: #fff; background: rgba(255, 255, 255, .06); }
+
+.mw-auth { display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; margin-bottom: 16px; }
+.mw-auth input { flex: 1 1 180px; min-width: 0; padding: 10px 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); color: #fff; font: 13px 'Syne', sans-serif; }
+.mw-auth-error { flex-basis: 100%; color: #fb7185; font: 11px 'DM Mono', monospace; }
+
+@media (max-width: 480px) {
+  html body header.mw-header .logo { font-size: 14px; letter-spacing: 2px; gap: 8px; }
+  html body .mw-mini { left: 8px; right: 8px; bottom: 8px; flex-wrap: wrap; row-gap: 8px; justify-content: space-between; }
+  html body .mw-mini .mw-mini-info { flex-basis: 100%; }
+  html body .mw-mini button { width: 44px; height: 44px; }
+  html body .mw-mini .mw-mini-more button { width: auto; min-width: 72px; }
+  html body button.chip { min-height: 40px; }
+  html body .mw-row-btn { width: 40px; height: 40px; }
+  html body .ctrl-btn { min-width: 44px; min-height: 44px; }
+  body:has(.mw-mini.on) { padding-bottom: 140px; }
+}

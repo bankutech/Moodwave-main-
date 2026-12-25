@@ -465,6 +465,9 @@ body.era-1920::after {
   opacity: 0.15; mix-blend-mode: overlay;
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#04020e">
 </head>
 <body>
 
@@ -494,6 +497,7 @@ body.era-1920::after {
     <a href="live.html">Live Stage</a>
     <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
+    <a href="studio.html">Play</a>
   </nav>
 </header>
 
@@ -522,6 +526,7 @@ body.era-1920::after {
 
 <audio id="audio"></audio>
 <script src="songs.js"></script>
+<script src="mw-util.js"></script>
 <script>
 const MOODS=[
   {id:'happy',    label:'Happy',    num:'01',bg:'#FFCC33',dark:0,desc:'Feel-good anthems to lift your spirit sky high.',   api:'Happy',    ringColor:'#FEF08A',ringGlow:'rgba(254,240,138,0.45)'},
@@ -1002,7 +1007,7 @@ function loadYT(raw){
   embed.classList.remove('empty');
   embed.innerHTML = `<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.4);font-family:'DM Mono';font-size:10px;letter-spacing:2px;">STREAMING FROM YOUTUBE PROXY...</div>`;
   
-  const proxyUrl = `/api/audio/stream?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`;
+  const proxyUrl = `/api/audio/stream?videoId=${id}`;
   audio.src = proxyUrl;
   playAudio();
 
@@ -1013,7 +1018,7 @@ function loadYT(raw){
 function renderHistory(){
   const hist=document.getElementById('ytHistory');
   if(!hist)return;
-  hist.innerHTML=ytHistory.map((url,i)=>`<div class="yt-history-item" data-yturl="${url}" title="${url}">${i+1}. ${url}</div>`).join('');
+  hist.innerHTML=ytHistory.map((url,i)=>`<div class="yt-history-item" data-yturl="${esc(url)}" title="${esc(url)}">${i+1}. ${esc(url)}</div>`).join('');
 }
 
 // Single unified click handler — no duplicate listeners
@@ -1220,5 +1225,9 @@ document.addEventListener('keydown',e=>{
 })();
 </script>
 <script src="mw-cursor.js"></script>
+<script src="mw-player.js"></script>
+<script src="mw-lists.js"></script>
+<script src="mw-merge.js"></script>
+<script src="mw-account.js"></script>
 </body>
 </html>

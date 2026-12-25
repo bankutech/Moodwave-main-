@@ -51,8 +51,6 @@ MoodWave is a testament to the power of pure, high-performance web technologies.
 git clone https://github.com/bankutech/Moodwave-main-.git
 cd Moodwave-main-
 
-# Set up the backend
-cd public/backend
 npm install
 ```
 
@@ -107,3 +105,26 @@ Please refer to the source files for specific installation and usage instruction
 
 ## Project Structure
 This project is organized into standard directories. Key configuration files and primary source code are located in the root directory.
+
+## Security setup
+- Copy `.env.example` to `.env`. Use a MySQL user that only has rights on the `mood` database, not root.
+- Set `ADMIN_KEY` to a long random string and send it as `x-admin-key` for live stream writes and user data routes.
+- Put MP3 files in `music/`.
+- Serve behind HTTPS and set `TRUST_PROXY=1` when behind one reverse proxy.
+
+## Accounts and tests
+- Existing database: run `mysql -u root -p < upgrade.sql` once.
+- Sign in from the Discover page to sync favourites and playlists.
+- Tests need a loaded database: `npm test`. Set `CHROME_PATH` to include the browser test.
+
+## Play studio & 3D Guitar Studio
+Open `/studio.html` for the Piano and Interactive 3D Guitar Studio (`/studio.html#guitar`):
+- **3D Fretboard**: Powered by Three.js (`/vendor/three/`), featuring 18 frets, movable Capo, 6 vibrating strings, camera presets, and synchronized active/lookahead/chord markers.
+- **Tab Player & Techniques**: 6-line ASCII tab parser supporting hammer-ons (`h`), pull-offs (`p`), slides (`/` `\`), bends (`b`), vibrato (`~`), palm mutes (`x`), 4 tunings (`Standard`, `Drop D`, `Open G`, `DADGAD`), speed control (`25%–125%`), section looping, count-in, and 4-string bass accompaniment.
+- **Backing Track & Mixer**: Play any MoodWave song or local MP3/WAV in the background with independent Guitar & Song volume sliders and sync offset.
+- **Practice Mode & Song Library**: Guided lessons (with 3D fretboard, monophonic Mic pitch detection, and Web MIDI evaluation), searchable/filterable `/api/guitar/songs` library, favourites, and synced practice history.
+- Recording credits are in `public/samples/CREDITS.md`.
+
+## Passwords and offline
+- Forgotten password: `npm run reset-password -- <username> <new password>` on the server.
+- The last 20 local tracks you play are kept for offline listening.

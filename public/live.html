@@ -53,6 +53,9 @@
 
     @media(max-width:768px){.live-hero{padding:80px 24px 40px}.live-cards-section{padding:0 20px 60px}.live-player{padding:30px 24px 50px}.live-h1{font-size:44px}.live-indicator{top:88px;right:24px}}
   </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#04020e">
 </head>
 <body class="bg-dark">
 <header class="mw-header">
@@ -65,6 +68,7 @@
     <a href="live.html" class="active">Live Stage</a>
     <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
+    <a href="studio.html">Play</a>
   </nav>
 </header>
 
@@ -114,6 +118,7 @@
   </footer>
 </div>
 
+<script src="mw-util.js"></script>
 <script>
 function embedVideo(videoId){
   document.getElementById('embedWrap').innerHTML=`
@@ -124,6 +129,7 @@ function embedVideo(videoId){
 async function loadLiveStreams(){
   try {
     const res = await fetch('/api/live-streams?t=' + Date.now());
+    if (!res.ok) throw new Error(res.status);
     const streams = await res.json();
     const grid = document.getElementById('liveCardsGrid');
     
@@ -145,15 +151,15 @@ async function loadLiveStreams(){
     }
 
     grid.innerHTML = streams.map(s => {
-      const vid = getYTId(s.youtube_video_id);
+      const vid = encodeURIComponent(getYTId(s.youtube_video_id));
       return `
-      <div class="live-card" data-video-id="${vid}" title="Play ${s.stream_title}">
-        <img class="live-card-thumb" src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" alt="${s.stream_title}">
+      <div class="live-card" data-video-id="${vid}" title="Play ${esc(s.stream_title)}">
+        <img class="live-card-thumb" src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" alt="${esc(s.stream_title)}">
         <div class="live-card-overlay"></div>
         <div class="live-tag"><span class="live-pill">LIVE</span></div>
         <div class="live-card-info">
-          <div class="live-card-title">${s.stream_title}</div>
-          <div class="live-card-artist">${s.artist_name}</div>
+          <div class="live-card-title">${esc(s.stream_title)}</div>
+          <div class="live-card-artist">${esc(s.artist_name)}</div>
         </div>
         ${s.is_live ? '<div class="live-card-vevo">((•)) STREAMING</div>' : ''}
       </div>`;
@@ -190,5 +196,9 @@ document.getElementById('liveUrlInput').addEventListener('keydown',e=>{
 });
 </script>
 <script src="mw-cursor.js"></script>
+<script src="mw-player.js"></script>
+<script src="mw-lists.js"></script>
+<script src="mw-merge.js"></script>
+<script src="mw-account.js"></script>
 </body>
 </html>
