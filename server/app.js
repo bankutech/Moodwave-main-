@@ -31,6 +31,15 @@ app.get('/healthz', async (req, res) => {
 });
 
 app.use('/music', express.static(config.musicDir, { dotfiles: 'deny', index: false }));
+app.get('/sw.js', (req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(config.publicDir, 'sw.js'));
+});
+app.get('/manifest.webmanifest', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.type('application/manifest+json');
+  res.sendFile(path.join(config.publicDir, 'manifest.webmanifest'));
+});
 app.use('/vendor/three/controls', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'controls'), { dotfiles: 'deny', index: false }));
 app.use('/vendor/three/loaders', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'loaders'), { dotfiles: 'deny', index: false }));
 app.use('/vendor/three/environments', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'environments'), { dotfiles: 'deny', index: false }));
@@ -48,10 +57,11 @@ app.use('/api', require('./routes/account'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => {
-  const status = err.status || 500;
+  const isBadJson = err instanceof SyntaxError && err.status === 400 && 'body' in err;
+  const status = isBadJson ? 400 : (err.status || 500);
   if (status >= 500) console.error(err.expose ? err.message : err.stack);
   if (res.headersSent) return next(err);
-  return res.status(status).json({ error: err.expose ? err.message : 'Something went wrong' });
+  return res.status(status).json({ error: isBadJson ? 'Invalid JSON body' : (err.expose ? err.message : 'Something went wrong') });
 });
 
 module.exports = app;

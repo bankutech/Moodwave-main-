@@ -33,7 +33,13 @@ function password(value) {
 }
 
 const readToken = (req) => (req.headers.cookie || '').match(/(?:^|;\s*)mw_session=([a-f0-9]{64})/)?.[1];
-const cookieOptions = (req) => ({ httpOnly: true, sameSite: 'strict', secure: req.secure, path: '/' });
+const cookieOptions = (req) => ({
+  httpOnly: true,
+  sameSite: 'strict',
+  secure: req.secure || Boolean(process.env.VERCEL),
+  path: '/',
+});
+const noStore = (res) => res.set('Cache-Control', 'no-store');
 
 async function startSession(req, res, userId) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -66,7 +72,7 @@ router.post('/auth/register', signups, async (req, res) => {
     throw err;
   }
   await startSession(req, res, result.insertId);
-  res.status(201).json({ username });
+  noStore(res).status(201).json({ username });
 });
 
 router.post('/auth/login', attempts, async (req, res) => {
@@ -74,13 +80,13 @@ router.post('/auth/login', attempts, async (req, res) => {
   const [user] = await query('SELECT id, username, password_hash FROM users WHERE username = ?', [username]);
   if (!(await passwordMatches(password(req.body.password), user?.password_hash || ''))) throw new HttpError(401, 'Wrong username or password');
   await startSession(req, res, user.id);
-  res.json({ username: user.username });
+  noStore(res).json({ username: user.username });
 });
 
 router.post('/auth/logout', async (req, res) => {
   const token = readToken(req);
   if (token) await query('DELETE FROM sessions WHERE token_hash = ?', [sha(token)]);
-  res.clearCookie(COOKIE, cookieOptions(req)).json({ success: true });
+  noStore(res).clearCookie(COOKIE, cookieOptions(req)).json({ success: true });
 });
 
 router.put('/me/password', attempts, signedIn, async (req, res) => {
@@ -88,7 +94,7 @@ router.put('/me/password', attempts, signedIn, async (req, res) => {
   if (!(await passwordMatches(password(req.body?.current), user.password_hash))) throw new HttpError(403, 'Current password is wrong');
   await query('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(password(req.body.next)), req.user.id]);
   await query('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [req.user.id, sha(readToken(req))]);
-  res.json({ success: true });
+  noStore(res).json({ success: true });
 });
 
 const str = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
@@ -162,7 +168,9 @@ router.get('/me/library', signedIn, async (req, res) => {
 
 router.put('/me/library', signedIn, async (req, res) => {
   const { data, version } = req.body || {};
-  if (!data || !Number.isInteger(version)) throw new HttpError(400, 'data and version are required');
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Number.isInteger(version) || version < 0) {
+    throw new HttpError(400, 'data and non-negative integer version are required');
+  }
   const guitar = sanitizeGuitar(data.guitar);
   const ratings = sanitizeRatings(data.ratings);
   const clean = JSON.stringify({
@@ -178,8 +186,8 @@ router.put('/me/library', signedIn, async (req, res) => {
   const result = version === 0
     ? await query('INSERT IGNORE INTO user_library (user_id, data, version) VALUES (?, ?, 1)', [req.user.id, clean])
     : await query('UPDATE user_library SET data = ?, version = version + 1 WHERE user_id = ? AND version = ?', [clean, req.user.id, version]);
-  if (!result.affectedRows) return res.status(409).json({ error: 'Library changed elsewhere', ...(await library(req.user.id)) });
-  return res.json({ version: version + 1, data: JSON.parse(clean) });
+  if (!result.affectedRows) return noStore(res).status(409).json({ error: 'Library changed elsewhere', ...(await library(req.user.id)) });
+  return noStore(res).json({ version: version + 1, data: JSON.parse(clean) });
 });
 
 module.exports = router;

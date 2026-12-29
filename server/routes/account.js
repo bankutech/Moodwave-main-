@@ -12,12 +12,12 @@ router.get('/analytics/moods', async (req, res) => {
 router.get('/analytics/users/:userId', requireAdmin, async (req, res) => {
   const [row] = await query('SELECT id, username, favorite_mood, total_plays, favorite_count, songs_played, last_played FROM vw_user_activity WHERE id = ?', [id(req.params.userId, 'userId')]);
   if (!row) throw new HttpError(404, 'User not found');
-  res.json(row);
+  res.set('Cache-Control', 'no-store').json(row);
 });
 
 router.get('/recommendations/:userId', requireAdmin, async (req, res) => {
   const [rows] = await query('CALL sp_get_recommendations(?, ?)', [id(req.params.userId, 'userId'), clamp(req.query.limit, 5, 50)]);
-  res.json(withAudioUrls(rows));
+  res.set('Cache-Control', 'no-store').json(withAudioUrls(rows));
 });
 
 router.post('/play/record', requireAdmin, async (req, res) => {
@@ -28,7 +28,7 @@ router.post('/play/record', requireAdmin, async (req, res) => {
 
 router.get('/favorites/:userId', requireAdmin, async (req, res) => {
   const rows = await query('SELECT s.*, f.added_at AS favorited_at FROM favorites f JOIN songs s ON f.song_id = s.id WHERE f.user_id = ? ORDER BY f.added_at DESC', [id(req.params.userId, 'userId')]);
-  res.json(withAudioUrls(rows));
+  res.set('Cache-Control', 'no-store').json(withAudioUrls(rows));
 });
 
 router.post('/favorites', requireAdmin, async (req, res) => {

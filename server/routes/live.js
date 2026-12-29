@@ -25,6 +25,7 @@ function fields(body = {}) {
 }
 
 async function update(column, value, body, res) {
+  if (!['id', 'artist_name'].includes(column)) throw new HttpError(400, 'Invalid filter column');
   const changes = fields(body);
   if (!Object.keys(changes).length) throw new HttpError(400, 'No fields to update');
   const result = await query(`UPDATE live_streams SET ? WHERE ${column} = ?`, [changes, value]);
@@ -32,11 +33,13 @@ async function update(column, value, body, res) {
   res.json({ success: true });
 }
 
+const escapeLike = (str) => str.replace(/[\\%_]/g, '\\$&');
+
 router.get('/', async (req, res) => {
   const { artist, category, is_live: isLive } = req.query;
   const where = [];
   const params = [];
-  if (artist) { where.push('artist_name LIKE ?'); params.push(`%${v.text(artist, 'artist', 100)}%`); }
+  if (artist) { where.push("artist_name LIKE ? ESCAPE '\\\\'"); params.push(`%${escapeLike(v.text(artist, 'artist', 100))}%`); }
   if (category) { where.push('category = ?'); params.push(v.text(category, 'category', 50)); }
   if (isLive !== undefined) { where.push('is_live = ?'); params.push(isLive === 'true' || isLive === '1'); }
   const rows = await query(`SELECT * FROM live_streams ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY is_live DESC, artist_name`, params);

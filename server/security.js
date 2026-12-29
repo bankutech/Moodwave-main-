@@ -21,10 +21,18 @@ const headers = helmet({
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
       formAction: ["'self'"],
+      ...(config.isProd ? { upgradeInsecureRequests: [] } : {}),
     },
   },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  crossOriginResourcePolicy: { policy: 'same-origin' },
+  strictTransportSecurity: config.isProd ? { maxAge: 15552000, includeSubDomains: true } : false,
 });
+
+function permissionsPolicy(req, res, next) {
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self), midi=(self)');
+  next();
+}
 
 const limit = (max, minutes) => rateLimit({
   windowMs: minutes * 60_000,
@@ -44,7 +52,7 @@ function checkKey(req, res, next) {
 }
 
 module.exports = {
-  headers,
+  headers: [headers, permissionsPolicy],
   apiLimit: limit(600, 15),
   searchLimit: limit(30, 10),
   streamLimit: limit(20, 10),

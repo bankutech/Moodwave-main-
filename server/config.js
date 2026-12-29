@@ -12,7 +12,8 @@ module.exports = {
   adminKey: process.env.ADMIN_KEY || '',
   lastfmKey: process.env.LASTFM_API_KEY || '',
   origins: (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
-  trustProxy: int(process.env.TRUST_PROXY, 0),
+  trustProxy: process.env.TRUST_PROXY !== undefined ? int(process.env.TRUST_PROXY, 0) : (process.env.VERCEL ? 1 : 0),
+  isProd: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
   db: {
     host: process.env.DB_HOST,
     port: int(process.env.DB_PORT, 3306),

@@ -22,7 +22,7 @@ router.get('/songs', async (req, res) => {
   const rawLimit = Number.parseInt(req.query.limit, 10);
   const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : null;
   const rawOffset = Number.parseInt(req.query.offset, 10);
-  const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+  const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? Math.min(rawOffset, 10000) : 0;
 
   let songs;
   let source = 'database';
@@ -42,6 +42,7 @@ router.get('/songs', async (req, res) => {
     if (limit) songs = songs.slice(offset, offset + limit);
   }
   res.set('X-MoodWave-Catalog', source);
+  res.set('Cache-Control', source === 'database' ? 'public, max-age=60' : 'no-store');
   res.json(withAudioUrls(songs));
 });
 
