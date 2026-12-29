@@ -4,71 +4,72 @@
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Live Stage — MoodWave</title>
   <meta name="description" content="Tune in to real-time performances, concerts, and sets matched to the MoodWave vibe."/>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="mw-global.css"/>
   <style>
     html,body{overflow-x:hidden}
-    .bg-dark{background:linear-gradient(180deg,#07020f 0%,#0d0418 50%,#07020f 100%);min-height:100vh}
+    .bg-dark{background:radial-gradient(60% 50% at 50% 8%,rgba(139,108,255,.16),transparent 65%),radial-gradient(46% 42% at 88% 72%,rgba(56,189,248,.08),transparent 70%),#09090d;min-height:100vh}
 
     /* HERO */
-    .live-hero{padding:100px 80px 60px;text-align:center;position:relative;z-index:1}
-    .live-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:24px}
-    .live-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,7vw,88px);font-weight:400;line-height:1.05;margin-bottom:20px}
+    .live-hero{padding:92px clamp(20px,5vw,64px) 28px;text-align:center;position:relative;z-index:1}
+    .live-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(244,242,238,.58);margin-bottom:14px}
+    .live-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,5.6vw,68px);font-weight:400;line-height:1.02;margin-bottom:12px}
     .live-h1 .pink{color:#f472b6}.live-h1 .blue{color:#a78bfa}.live-h1 .white{color:#fff}
-    .live-sub{font-size:16px;color:rgba(255,255,255,.5);max-width:500px;margin:0 auto 60px;line-height:1.7}
+    .live-sub{font-size:15px;color:rgba(244,242,238,.64);max-width:520px;margin:0 auto 22px;line-height:1.6}
 
     /* Live dot indicator top */
-    .live-indicator{position:absolute;top:120px;right:100px;width:10px;height:10px;border-radius:50%;background:#e11d48;box-shadow:0 0 12px rgba(225,29,72,.6);animation:blink 1s step-start infinite}
+    .live-indicator{position:absolute;top:98px;right:clamp(20px,5vw,64px);width:10px;height:10px;border-radius:50%;background:#e11d48;box-shadow:0 0 12px rgba(225,29,72,.6);animation:blink 1s step-start infinite}
     @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
 
     /* CARDS GRID */
-    .live-cards-section{padding:0 60px 80px;position:relative;z-index:1}
-    .live-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
-    .live-card{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;cursor:pointer;transition:transform .35s,box-shadow .35s}
-    .live-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px rgba(255,204,51,.15);border:1px solid rgba(255,204,51,0.2)}
-    .live-card-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .live-card-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px}
-    .live-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.1) 60%,transparent 100%)}
-    .live-tag{position:absolute;top:14px;left:14px;z-index:2}
-    .live-card-info{position:absolute;bottom:0;left:0;right:0;padding:20px;z-index:2}
-    .live-card-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
-    .live-card-artist{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5)}
-    .live-card-vevo{position:absolute;bottom:14px;right:14px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.4)}
+    .live-cards-section{padding:0 clamp(20px,5vw,64px) 60px;position:relative;z-index:1;max-width:1360px;margin:0 auto}
+    .live-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+    .live-card{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;cursor:pointer;transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s ease,border-color .32s ease;border:1px solid rgba(244,242,238,.12);background:radial-gradient(circle at 25% 20%,rgba(139,108,255,.32),rgba(18,18,28,.96) 72%);box-shadow:0 14px 36px rgba(0,0,0,.36)}
+    .live-card:hover{transform:translateY(-5px);box-shadow:0 24px 56px rgba(0,0,0,.5),0 0 36px rgba(139,108,255,.16);border-color:rgba(139,108,255,.55)}
+    .live-card-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+    .live-card-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;color:rgba(244,242,238,.28);letter-spacing:3px;font-family:'DM Mono',monospace}
+    .live-card-overlay{position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(9,9,13,.94) 0%,rgba(9,9,13,.45) 48%,rgba(9,9,13,.1) 100%)}
+    .live-tag{position:absolute;top:12px;left:12px;z-index:3}
+    .live-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;backdrop-filter:blur(8px)}
+    .live-card-info{position:absolute;bottom:0;left:0;right:0;padding:16px 18px;z-index:3}
+    .live-card-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .live-card-artist{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:rgba(244,242,238,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mw-footer a{display:inline-flex;align-items:center;min-height:28px;font-size:11px!important;color:rgba(244,242,238,.68)!important}
 
     /* PLAYER SECTION */
     .live-player{padding:40px 60px 60px;background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.05)}
-    .live-player-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#ffcc33;margin-bottom:28px}
-    .live-embed-wrap{position:relative;padding-bottom:56.25%;background:#000;border-radius:8px;overflow:hidden;margin-bottom:28px}
+    .live-player-title{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#a78bfa;margin-bottom:22px}
+    .live-embed-wrap{position:relative;padding-bottom:56.25%;background:#050508;border-radius:14px;overflow:hidden;margin-bottom:22px;border:1px solid rgba(244,242,238,.1);box-shadow:0 28px 72px rgba(0,0,0,.5)}
     .live-embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%}
     .live-embed-wrap .no-video{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.2);font-family:'DM Mono',monospace;font-size:12px;gap:16px}
     .live-embed-wrap .no-video .icon{font-size:48px}
 
     /* Custom URL input */
     .live-url-wrap{display:flex;gap:0;margin-bottom:20px}
-    .live-url-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-right:none;color:#fff;font-family:'DM Mono',monospace;font-size:13px;padding:12px 20px;outline:none;transition:border-color .2s}
-    .live-url-input::placeholder{color:rgba(255,255,255,.25)}
-    .live-url-input:focus{border-color:rgba(217,70,239,.4)}
-    .live-url-btn{background:rgba(255,204,51,.1);border:1px solid rgba(255,204,51,.3);color:#ffcc33;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:0 24px;cursor:pointer;transition:all .2s}
-    .live-url-btn:hover{background:rgba(255,204,51,.25);box-shadow:0 0 15px rgba(255,204,51,0.2)}
+    .live-url-input{flex:1;background:rgba(244,242,238,.045);border:1px solid rgba(244,242,238,.14);border-right:none;border-radius:10px 0 0 10px;color:#fff;font-family:'DM Mono',monospace;font-size:13px;padding:12px 18px;outline:none;transition:border-color .2s,background .2s}
+    .live-url-input::placeholder{color:rgba(244,242,238,.36)}
+    .live-url-input:focus{border-color:rgba(139,108,255,.65);background:rgba(244,242,238,.075)}
+    .live-url-btn{background:#f4f2ee;border:1px solid #f4f2ee;border-radius:0 10px 10px 0;color:#09090d;font-family:'DM Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:0 24px;min-height:44px;cursor:pointer;transition:all .2s}
+    .live-url-btn:hover{background:#8b6cff;border-color:#8b6cff;color:#fff}
 
     @media(max-width:768px){.live-hero{padding:80px 24px 40px}.live-cards-section{padding:0 20px 60px}.live-player{padding:30px 24px 50px}.live-h1{font-size:44px}.live-indicator{top:88px;right:24px}}
   </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MoodWave">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#04020e">
 </head>
 <body class="bg-dark">
 <header class="mw-header">
-  <a href="index.html" class="logo"><div class="logo-sq">🎵</div>MoodWave</a>
+  <a href="mood.html" class="logo"><img class="mw-mark" src="brand-mark.svg" alt="" width="28" height="28"><span class="mw-wordmark">Mood<em>Wave</em></span></a>
   <nav class="mw-nav">
-    <a href="index.html">Home</a>
     <a href="mood.html">Vibe Check</a>
     <a href="player.html">Player</a>
-    <a href="discover.html">Discover</a>
-    <a href="live.html" class="active">Live Stage</a>
-    <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
-    <a href="studio.html">Play</a>
+    <a href="studio.html">MoodBeats</a>
   </nav>
 </header>
 
@@ -85,6 +86,9 @@
 
   <!-- LIVE CARDS -->
   <section class="live-cards-section">
+    <div style="max-width:520px;margin:0 auto 20px">
+      <input type="search" id="liveFilter" class="live-url-input" style="width:100%" placeholder="Filter listed sessions by artist or title…" aria-label="Filter listed sessions">
+    </div>
     <div class="live-cards-grid" id="liveCardsGrid">
       <div style="color:rgba(255,255,255,.3);grid-column:1/-1;text-align:center;padding:40px;font-family:'DM Mono',monospace;">
         Loading live streams...
@@ -106,7 +110,7 @@
       <input type="text" class="live-url-input" id="liveUrlInput" placeholder="Paste a YouTube URL to stream it here…"/>
       <button class="live-url-btn" id="liveUrlBtn">Play →</button>
     </div>
-    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.2)">
+    <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;color:rgba(244,242,238,.5)">
       Supports: youtube.com/watch?v=... or youtu.be/...
     </div>
   </section>
@@ -150,18 +154,23 @@ async function loadLiveStreams(){
       return urlOrId;
     }
 
+    const DEAD_THUMBS = new Set(['jfKfPfJRdy4', '4R8n6h0m5qk']);
     grid.innerHTML = streams.map(s => {
-      const vid = encodeURIComponent(getYTId(s.youtube_video_id));
+      const rawId = getYTId(s.youtube_video_id);
+      const vid = encodeURIComponent(rawId);
+      const imgTag = DEAD_THUMBS.has(rawId)
+        ? ''
+        : `<img class="live-card-thumb" src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" alt="${esc(s.stream_title)}" onload="if(this.naturalWidth<=120)this.style.display='none'" onerror="this.style.display='none'">`;
       return `
       <div class="live-card" data-video-id="${vid}" title="Play ${esc(s.stream_title)}">
-        <img class="live-card-thumb" src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" alt="${esc(s.stream_title)}">
+        <div class="live-card-placeholder" aria-hidden="true">MW</div>
+        ${imgTag}
         <div class="live-card-overlay"></div>
-        <div class="live-tag"><span class="live-pill">LIVE</span></div>
+        <div class="live-tag"><span class="live-pill" style="background:rgba(139,108,255,.28);border:1px solid rgba(139,108,255,.55);color:#f4f2ee">Listed</span></div>
         <div class="live-card-info">
           <div class="live-card-title">${esc(s.stream_title)}</div>
-          <div class="live-card-artist">${esc(s.artist_name)}</div>
+          <div class="live-card-artist">${esc(s.artist_name)} · status unverified</div>
         </div>
-        ${s.is_live ? '<div class="live-card-vevo">((•)) STREAMING</div>' : ''}
       </div>`;
     }).join('');
 
@@ -171,8 +180,17 @@ async function loadLiveStreams(){
         if(vid){embedVideo(vid);document.getElementById('embedWrap').scrollIntoView({behavior:'smooth',block:'start'});}
       });
     });
+    document.getElementById('liveFilter')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('.live-card').forEach((card) => {
+        card.style.display = !q || card.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
   } catch(e) {
     console.error('Failed to load live streams:', e);
+    const grid = document.getElementById('liveCardsGrid');
+    grid.innerHTML = '<div style="color:rgba(244,242,238,.65);grid-column:1/-1;text-align:center;padding:32px;border:1px solid rgba(244,242,238,.1);background:rgba(18,18,26,.6);font-family:\'DM Mono\',monospace;font-size:12px;">Live stream catalog is currently offline (database unavailable).<br><button type="button" id="retryLiveBtn" style="margin-top:14px;padding:9px 20px;border:1px solid rgba(139,108,255,.5);background:rgba(139,108,255,.12);color:#f4f2ee;cursor:pointer;font-family:inherit;letter-spacing:1px;text-transform:uppercase">Retry</button></div>';
+    document.getElementById('retryLiveBtn')?.addEventListener('click', loadLiveStreams);
   }
 }
 
@@ -200,5 +218,6 @@ document.getElementById('liveUrlInput').addEventListener('keydown',e=>{
 <script src="mw-lists.js"></script>
 <script src="mw-merge.js"></script>
 <script src="mw-account.js"></script>
+<script src="mw-nav.js"></script>
 </body>
 </html>

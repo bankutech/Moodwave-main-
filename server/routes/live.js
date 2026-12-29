@@ -39,7 +39,7 @@ router.get('/', async (req, res) => {
   if (artist) { where.push('artist_name LIKE ?'); params.push(`%${v.text(artist, 'artist', 100)}%`); }
   if (category) { where.push('category = ?'); params.push(v.text(category, 'category', 50)); }
   if (isLive !== undefined) { where.push('is_live = ?'); params.push(isLive === 'true' || isLive === '1'); }
-  const rows = await query(`SELECT * FROM live_streams ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY is_live DESC, artist_name`, params).catch(() => []);
+  const rows = await query(`SELECT * FROM live_streams ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY is_live DESC, artist_name`, params);
   res.json(rows.map(withLinks));
 });
 

@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app.js": {
+      "includeFiles": "{public/**/*,server/data/**/*,node_modules/three/build/**/*,node_modules/three/examples/jsm/{controls,loaders,environments,utils}/**/*}"
+    }
+  }
+}

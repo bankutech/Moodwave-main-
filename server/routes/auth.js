@@ -58,7 +58,13 @@ router.post('/auth/register', signups, async (req, res) => {
   const hash = await hashPassword(password(req.body.password));
   const taken = await query('SELECT id FROM users WHERE username = ? OR email = ?', [username, email]);
   if (taken.length) throw new HttpError(409, 'That username or email is taken');
-  const result = await query('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)', [username, email, hash]);
+  let result;
+  try {
+    result = await query('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)', [username, email, hash]);
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'That username or email is taken');
+    throw err;
+  }
   await startSession(req, res, result.insertId);
   res.status(201).json({ username });
 });
@@ -86,13 +92,37 @@ router.put('/me/password', attempts, signedIn, async (req, res) => {
 });
 
 const str = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+const normalizeLocalSrc = (raw) => {
+  try {
+    const url = new URL(raw, 'http://local');
+    const decoded = decodeURIComponent(url.pathname);
+    if (decoded.includes('..') || decoded.includes('\\')) return '';
+    return url.pathname + url.search;
+  } catch {
+    return '';
+  }
+};
 const tracks = (list) => (Array.isArray(list) ? list.slice(0, 500) : [])
   .filter((t) => typeof t?.src === 'string')
-  .map((t) => {
-    const url = new URL(t.src, 'http://local');
-    return { src: url.pathname + url.search, title: str(t.title, 200), artist: str(t.artist, 150), mood: str(t.mood, 50) };
-  })
-  .filter((t) => /^\/(music\/|api\/audio\/stream\?)/.test(t.src) && t.src.length < 600);
+  .map((t) => ({
+    src: normalizeLocalSrc(t.src),
+    title: str(t.title, 200),
+    artist: str(t.artist, 150),
+    mood: str(t.mood, 50),
+  }))
+  .filter((t) => /^\/music\//.test(t.src) && t.src.length < 600);
+
+function sanitizeRatings(ratings) {
+  if (!ratings || typeof ratings !== 'object' || Array.isArray(ratings)) return undefined;
+  const clean = {};
+  for (const [k, val] of Object.entries(ratings).slice(0, 500)) {
+    const key = normalizeLocalSrc(k);
+    if (/^\/music\//.test(key) && key.length < 600 && Number.isInteger(val) && val >= 1 && val <= 5) {
+      clean[key] = val;
+    }
+  }
+  return Object.keys(clean).length ? clean : undefined;
+}
 
 function sanitizeGuitar(guitar) {
   if (!guitar || typeof guitar !== 'object') return undefined;
@@ -134,9 +164,15 @@ router.put('/me/library', signedIn, async (req, res) => {
   const { data, version } = req.body || {};
   if (!data || !Number.isInteger(version)) throw new HttpError(400, 'data and version are required');
   const guitar = sanitizeGuitar(data.guitar);
+  const ratings = sanitizeRatings(data.ratings);
   const clean = JSON.stringify({
     favs: tracks(data.favs),
-    lists: (Array.isArray(data.lists) ? data.lists.slice(0, 50) : []).map((l) => ({ name: str(l?.name, 30) || 'My mix', items: tracks(l?.items) })),
+    lists: (Array.isArray(data.lists) ? data.lists.slice(0, 50) : []).map((l) => ({
+      ...(typeof l?.id === 'string' && l.id.trim() ? { id: str(l.id.trim(), 64) } : {}),
+      name: str(l?.name, 30) || 'My mix',
+      items: tracks(l?.items),
+    })),
+    ...(ratings ? { ratings } : {}),
     ...(guitar ? { guitar } : {}),
   });
   const result = version === 0

@@ -6,7 +6,12 @@ function text(value, name, max, required = false) {
     return undefined;
   }
   if (typeof value !== 'string' || value.length > max) throw new HttpError(400, `${name} is invalid`);
-  return value.trim();
+  const trimmed = value.trim();
+  if (!trimmed) {
+    if (required) throw new HttpError(400, `${name} is required`);
+    return undefined;
+  }
+  return trimmed;
 }
 
 function id(value, name = 'id') {

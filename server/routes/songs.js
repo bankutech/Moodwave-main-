@@ -16,16 +16,32 @@ async function fromFile(mood) {
 }
 
 router.get('/songs', async (req, res) => {
-  const mood = typeof req.query.mood === 'string' ? req.query.mood.slice(0, 50) : '';
+  const mood = typeof req.query.mood === 'string' ? req.query.mood.trim().slice(0, 50) : '';
   const sort = ['id', 'title', 'artist', 'mood'].includes(req.query.sort) ? req.query.sort : 'id';
   const order = String(req.query.order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+  const rawLimit = Number.parseInt(req.query.limit, 10);
+  const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : null;
+  const rawOffset = Number.parseInt(req.query.offset, 10);
+  const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+
   let songs;
+  let source = 'database';
   try {
-    songs = await query(`SELECT * FROM songs ${mood ? 'WHERE mood = ?' : ''} ORDER BY ${sort} ${order}`, mood ? [mood] : []);
-    if (!mood && !songs.length) songs = await fromFile(mood);
+    const params = mood ? [mood] : [];
+    const pageSql = limit ? ' LIMIT ? OFFSET ?' : '';
+    if (limit) params.push(limit, offset);
+    songs = await query(`SELECT * FROM songs ${mood ? 'WHERE mood = ?' : ''} ORDER BY ${sort} ${order}${pageSql}`, params);
+    if (!mood && !offset && !songs.length) {
+      source = 'degraded-static';
+      songs = await fromFile(mood);
+      if (limit) songs = songs.slice(offset, offset + limit);
+    }
   } catch {
+    source = 'degraded-static';
     songs = await fromFile(mood);
+    if (limit) songs = songs.slice(offset, offset + limit);
   }
+  res.set('X-MoodWave-Catalog', source);
   res.json(withAudioUrls(songs));
 });
 

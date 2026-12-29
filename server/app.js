@@ -13,13 +13,28 @@ if (config.origins.length) app.use(cors({ origin: config.origins }));
 app.use('/api/me', express.json({ limit: '512kb' }));
 app.use(express.json({ limit: '32kb' }));
 
+app.get('/livez', (req, res) => {
+  res.json({ ok: true });
+});
+
+app.get('/readyz', async (req, res) => {
+  const required = ['DB_HOST', 'DB_USER', 'DB_NAME'];
+  const missing = required.filter((key) => !process.env[key]);
+  const database = missing.length ? false : await pool.query('SELECT 1').then(() => true, () => false);
+  const ready = database && missing.length === 0;
+  res.status(ready ? 200 : 503).json({ ok: ready, database, ...(missing.length ? { missing } : {}) });
+});
+
 app.get('/healthz', async (req, res) => {
   const database = await pool.query('SELECT 1').then(() => true, () => false);
-  res.json({ ok: true, database });
+  res.status(database ? 200 : 503).json({ ok: database, database });
 });
 
 app.use('/music', express.static(config.musicDir, { dotfiles: 'deny', index: false }));
 app.use('/vendor/three/controls', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'controls'), { dotfiles: 'deny', index: false }));
+app.use('/vendor/three/loaders', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'loaders'), { dotfiles: 'deny', index: false }));
+app.use('/vendor/three/environments', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'environments'), { dotfiles: 'deny', index: false }));
+app.use('/vendor/three/utils', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'examples', 'jsm', 'utils'), { dotfiles: 'deny', index: false }));
 app.use('/vendor/three', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'build'), { dotfiles: 'deny', index: false }));
 app.use(express.static(config.publicDir, { dotfiles: 'deny' }));
 

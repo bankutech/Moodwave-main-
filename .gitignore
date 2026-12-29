@@ -28,3 +28,6 @@ logs/
 *.mp3
 !public/samples/**/*.mp3
 *.m4a
+
+# Vercel
+.vercel/

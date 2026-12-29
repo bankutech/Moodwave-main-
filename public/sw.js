@@ -1,12 +1,24 @@
-const CACHE = 'moodwave-v5';
-const SKIP = /^\/(api|healthz)/;
+const CACHE = 'moodwave-v7';
+const SKIP = /^\/(api|healthz|readyz|livez)/;
 const AUDIO = 'moodwave-audio';
 const KEEP = 20;
 const saving = new Set();
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', event => {
+  const shell = ['player.html','personal.js','personal.css','mw-global.css','mw-util.js','mw-synth.js',
+    'mw-cd3d.js','mw-nav.js','mw-cursor.js','brand-mark.svg','manifest.webmanifest',
+    'icon-192.png','icon-512.png','icon-maskable-512.png',
+    'vendor/three/three.module.js','vendor/three/three.core.js'];
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()));
+});
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== AUDIO).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('moodwave-') && k !== CACHE && k !== AUDIO).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'MW_CLEAR_AUDIO_CACHE') {
+    event.waitUntil(caches.delete(AUDIO));
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -19,6 +31,7 @@ self.addEventListener('fetch', (event) => {
   }
   url.searchParams.delete('t');
   url.searchParams.delete('play');
+  if (url.pathname.endsWith('/player.html')) url.search = '';
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -52,16 +65,30 @@ async function keep(cache, key) {
 }
 
 async function slice(response, range) {
-  const match = range?.match(/bytes=(\d+)-(\d*)/);
-  if (!match) return response;
+  if (!range) return response;
+  const match = range.match(/^bytes=(\d*)-(\d*)$/);
+  if (!match || (!match[1] && !match[2])) return response;
   const blob = await response.blob();
-  const start = Number(match[1]);
-  const end = match[2] ? Math.min(Number(match[2]), blob.size - 1) : blob.size - 1;
+  const size = blob.size;
+  let start;
+  let end;
+  if (!match[1]) {
+    const suffix = Number(match[2]);
+    if (suffix <= 0 || size === 0) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+    start = Math.max(size - suffix, 0);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start >= size || end < start) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
   return new Response(blob.slice(start, end + 1), {
     status: 206,
     headers: {
       'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg',
-      'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+      'Content-Range': `bytes ${start}-${end}/${size}`,
       'Content-Length': String(end - start + 1),
       'Accept-Ranges': 'bytes',
     },

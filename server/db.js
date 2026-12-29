@@ -10,6 +10,11 @@ async function query(sql, params) {
     return rows;
   } catch (err) {
     console.error('db:', err.code || err.message);
+    if (err.code === 'ER_DUP_ENTRY') {
+      const dup = new HttpError(409, 'Duplicate entry');
+      dup.code = 'ER_DUP_ENTRY';
+      throw dup;
+    }
     throw new HttpError(503, 'Database unavailable');
   }
 }

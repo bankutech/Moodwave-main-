@@ -8,6 +8,11 @@
   <link rel="stylesheet" href="mw-global.css">
   <link rel="stylesheet" href="studio.css">
   <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MoodWave">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#04020e">
   <script type="importmap">
     {
@@ -16,31 +21,30 @@
       }
     }
   </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body data-instrument>
 <header class="mw-header">
-  <a href="index.html" class="logo">
-    <div class="logo-sq">🎵</div>
-    MoodWave
-  </a>
+  <a href="mood.html" class="logo"><img class="mw-mark" src="brand-mark.svg" alt="" width="28" height="28"><span class="mw-wordmark">Mood<em>Wave</em></span></a>
   <nav class="mw-nav">
-    <a href="index.html">Home</a>
     <a href="mood.html">Vibe Check</a>
     <a href="player.html">Player</a>
-    <a href="discover.html">Discover</a>
-    <a href="live.html">Live Stage</a>
-    <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
-    <a href="studio.html" class="active">Play</a>
+    <a href="studio.html" class="active">MoodBeats</a>
   </nav>
 </header>
 <main class="studio">
-  <h1>Play it <em>yourself.</em></h1>
-  <div class="tabs" role="tablist">
-    <button class="pill" role="tab" data-tab="piano">Piano</button>
-    <button class="pill" role="tab" data-tab="guitar">Guitar Studio</button>
-    <span id="loading" role="status"></span>
+  <div class="studio-head">
+    <div>
+      <div class="studio-eyebrow">MoodBeats · Interactive 3D Workstation</div>
+      <h1>Play it <em>yourself.</em></h1>
+    </div>
+    <div class="tabs instrument-tabs" role="tablist" aria-label="Choose instrument">
+      <button class="pill" role="tab" data-tab="piano">Piano</button>
+      <button class="pill" role="tab" data-tab="guitar">Guitar Studio</button>
+    </div>
   </div>
+  <span id="loading" role="status"></span>
 
   <section data-panel="piano">
     <div class="tools">
@@ -52,9 +56,15 @@
       <button class="pill" id="record" aria-pressed="false">● Record</button>
       <button class="pill" id="playback" disabled>▶ Play take</button>
       <button class="pill" id="midi">Connect MIDI</button>
+      <button class="pill pill-sm" type="button" data-pcam="player" aria-pressed="true">Player Eye</button>
+      <button class="pill pill-sm" type="button" data-pcam="top" aria-pressed="false">Top-Down</button>
+      <span class="mw-tag" id="pianoActiveNote">C4</span>
+    </div>
+    <div class="fb3d-shell" style="margin-bottom:12px">
+      <div id="piano3d" style="width:100%;height:clamp(240px,36vh,360px)" aria-label="Interactive 3D concert piano"></div>
     </div>
     <div class="keys-shell"><div id="keys"></div></div>
-    <p class="note">Z–M plays the low octave, Q–P the higher one. Hold Space to sustain. Arrow keys change octave. Press lower on a key to play louder.</p>
+    <p class="note">Z–M plays the low octave, Q–P the higher one. Hold Space to sustain. Arrow keys change octave. Click either the 3D keys or the 2D keyboard below.</p>
   </section>
 
   <section data-panel="guitar" hidden>
@@ -73,6 +83,7 @@
         <span class="note" id="hudHover">Drag to orbit · Click any string &amp; fret to pluck</span>
         <div class="fb3d-cams">
           <button type="button" class="pill pill-sm" data-cam="player" aria-pressed="true">Player View</button>
+          <button type="button" class="pill pill-sm" data-cam="performance" aria-pressed="false">Performance</button>
           <button type="button" class="pill pill-sm" data-cam="top" aria-pressed="false">Top-Down</button>
           <button type="button" class="pill pill-sm" data-cam="bridge" aria-pressed="false">Bridge</button>
         </div>
@@ -151,5 +162,6 @@
 <script src="mw-lists.js"></script>
 <script src="mw-merge.js"></script>
 <script src="mw-account.js"></script>
+<script src="mw-nav.js"></script>
 </body>
 </html>

@@ -3,22 +3,35 @@
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
   const local = () => {
     const out = { favs: read('mw:favs', []), lists: read('mw:lists', { lists: [] }).lists };
+    const ratings = read('mw:ratings', null);
+    if (ratings && Object.keys(ratings).length) out.ratings = ratings;
     const guitar = read('mw:guitar', null);
     if (guitar) out.guitar = guitar;
     return out;
   };
-  const hasContent = (data) => data.favs.length || data.lists.some((l) => l.items.length) || data.guitar?.practiceHistory?.length || data.guitar?.favSongs?.length;
+  const hasContent = (data) => data.favs.length || data.lists.some((l) => l.items.length) || Object.keys(data.ratings || {}).length || data.guitar?.practiceHistory?.length || data.guitar?.favSongs?.length;
   const api = (url, method = 'GET', body) => fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
 
   let user = null;
   let version = 0;
   let synced = '';
   let busy = false;
+  let syncStatus = navigator.onLine === false ? 'Offline — saved locally' : '';
+  let retryTimer = 0;
+
+  const setSyncStatus = (status) => {
+    syncStatus = status;
+    paint();
+  };
 
   function apply(data) {
-    write('mw:favs', data.favs);
-    write('mw:lists', { open: Math.min(read('mw:lists', {}).open || 0, Math.max(data.lists.length - 1, 0)), lists: data.lists });
+    write('mw:favs', Array.isArray(data.favs) ? data.favs : []);
+    const lists = Array.isArray(data.lists) ? data.lists : [];
+    write('mw:lists', { open: Math.min(read('mw:lists', {}).open || 0, Math.max(lists.length - 1, 0)), lists });
+    if (data.ratings && typeof data.ratings === 'object') write('mw:ratings', data.ratings);
+    else localStorage.removeItem('mw:ratings');
     if (data.guitar) write('mw:guitar', data.guitar);
+    else localStorage.removeItem('mw:guitar');
     dispatchEvent(new Event('mw:library'));
   }
 
@@ -29,31 +42,62 @@
     write('mw:sync', { user, version, synced });
   }
 
-  async function push() {
+  async function push(retry = 0) {
     if (busy || !user || JSON.stringify(local()) === synced) return;
+    if (navigator.onLine === false) {
+      setSyncStatus('Offline — saved locally');
+      return;
+    }
     busy = true;
+    syncStatus = 'Syncing…';
     try {
       const sent = local();
       const res = await api('/api/me/library', 'PUT', { data: sent, version });
-      const body = await res.json();
-      if (res.ok) {
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.data) {
         version = body.version;
-        mark(sent);
-      } else if (res.status === 409) {
+        mark(body.data);
+        syncStatus = 'Synced';
+      } else if (res.status === 409 && body?.data) {
         version = body.version;
-        apply(mwMerge(base(), local(), body.data));
+        const merged = mwMerge(base(), local(), body.data);
+        synced = JSON.stringify(body.data);
+        apply(merged);
+        syncStatus = 'Merged remote changes';
+        if (retry < 2) {
+          busy = false;
+          return push(retry + 1);
+        }
       } else if (res.status === 401) {
         user = null;
+        syncStatus = '';
         paint();
+      } else {
+        syncStatus = 'Pending sync';
+        if (retry < 2) {
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(() => push(retry + 1), 1500 * (retry + 1));
+        }
       }
-    } catch {} finally {
+    } catch {
+      syncStatus = 'Offline — saved locally';
+    } finally {
       busy = false;
+      paint();
     }
   }
 
   async function pull() {
+    if (navigator.onLine === false) {
+      setSyncStatus('Offline — saved locally');
+      return;
+    }
     const res = await api('/api/me/library').catch(() => null);
-    if (!res?.ok) { user = null; return paint(); }
+    if (!res?.ok) {
+      if (res?.status === 401) user = null;
+      setSyncStatus(res ? 'Could not verify sync' : 'Offline — saved locally');
+      return;
+    }
     const server = await res.json();
     const last = read('mw:sync', null);
     const mine = local();
@@ -78,10 +122,11 @@
   }
 
   async function signOut() {
-    await push();
+    if (navigator.onLine !== false) await push();
     await api('/api/auth/logout', 'POST').catch(() => {});
     user = null;
-    ['mw:favs', 'mw:lists', 'mw:recent', 'mw:sync'].forEach((k) => localStorage.removeItem(k));
+    ['mw:favs', 'mw:lists', 'mw:recent', 'mw:ratings', 'mw:guitar', 'mw:sync'].forEach((k) => localStorage.removeItem(k));
+    try { navigator.serviceWorker?.controller?.postMessage({ type: 'MW_CLEAR_AUDIO_CACHE' }); } catch {}
     location.reload();
   }
 
@@ -147,13 +192,19 @@
     if (!wrap) return;
     const title = el('div', 'results-title', 'Account');
     const row = el('div', 'mw-list-bar');
-    if (user) row.append(el('span', 'mw-empty', `Signed in as ${user}. Favourites and playlists sync.`), chip('Change password', () => row.replaceWith(passwordForm())), chip('Sign out', signOut));
+    if (user) row.append(el('span', 'mw-empty', `Signed in as ${user}. ${syncStatus || 'Favourites and playlists sync.'}`), chip('Change password', () => row.replaceWith(passwordForm())), chip('Sign out', signOut));
     else row.append(chip('Sign in to sync', () => row.replaceWith(form())));
     wrap.replaceChildren(title, row);
   }
 
   paint();
-  pull();
+  if (read('mw:sync', null)?.user) pull();
   setInterval(() => { if (!document.hidden) push(); }, 3000);
   addEventListener('visibilitychange', () => { if (!document.hidden && user) pull(); });
+  addEventListener('offline', () => setSyncStatus('Offline — saved locally'));
+  addEventListener('online', () => {
+    if (!user) return;
+    setSyncStatus('Reconnecting…');
+    pull().then(() => push());
+  });
 })();

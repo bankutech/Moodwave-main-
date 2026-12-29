@@ -481,12 +481,12 @@ export function createGuitar(voice, active) {
   let lastUpcomingKey = '';
   function draw() {
     requestAnimationFrame(draw);
-    if (!active()) return;
+    if (!active() || document.hidden || !canvas.clientWidth) return;
 
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.round(width * ratio)) {
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }

@@ -14,22 +14,29 @@ async function open(name) {
   history.replaceState(null, '', `#${name}`);
   document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === name));
   document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  status.textContent = rigs[name] ? '' : 'Loading ' + name + '…';
   if (name in rigs) return;
   rigs[name] = null;
   try {
-    const voice = await loadInstrument(name, name === 'piano' ? PIANO : GUITAR, (p) => { status.textContent = `Loading ${name} ${Math.round(p * 100)}%`; });
+    const voice = await loadInstrument(name, name === 'piano' ? PIANO : GUITAR, (p) => {
+      if (current === name) status.textContent = `Loading ${name} ${Math.round(p * 100)}%`;
+    });
     const make = name === 'piano' ? createPiano : createGuitar;
     rigs[name] = make(voice, () => current === name);
-    status.textContent = '';
+    if (current === name) status.textContent = '';
     document.body.dataset[`${name}Ready`] = '1';
   } catch (err) {
     delete rigs[name];
-    status.textContent = 'Could not load the instrument. Check your connection and switch tabs to retry.';
+    if (current === name) status.textContent = 'Could not load the instrument. Check your connection and switch tabs to retry.';
     console.error(err);
   }
 }
 
 document.querySelectorAll('[data-tab]').forEach((t) => t.addEventListener('click', () => open(t.dataset.tab)));
+addEventListener('hashchange', () => {
+  const next = location.hash === '#guitar' ? 'guitar' : 'piano';
+  if (next !== current) open(next);
+});
 addEventListener('pointerdown', () => ctx.resume(), { once: true });
 document.addEventListener('play', () => Object.values(rigs).forEach((rig) => rig?.silence?.()), true);
 open(current);

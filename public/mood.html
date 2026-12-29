@@ -1,361 +1,679 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Moods — MoodWave</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-  <meta name="description" content="Choose your mood and discover the perfect soundtrack. From chill vibes to high-octane bangers, MoodWave has you covered."/>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mw-global.css">
-  <style>
-    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-    html,body{width:100%;height:100%;overflow:hidden;background:#04020e;color:#fff;font-family:'Syne',sans-serif}
-
-    /* Cursor visibility boost for dark background */
-    #cx-dot   { background: #fff !important; width: 6px !important; height: 6px !important; }
-    #cx-circle{ border-color: rgba(255,255,255,0.55) !important; }
-    #cx-h, #cx-v { background: rgba(255,255,255,0.1) !important; }
-    #cx-circle.on-cta { border-color: rgba(217,70,239,0.95) !important; box-shadow: 0 0 22px rgba(217,70,239,0.5) !important; }
-    #cx-circle.on-nav { border-color: rgba(217,70,239,0.85) !important; }
-
-
-
-    /* GRID BG */
-    .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
-      background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
-      background-size:80px 80px}
-
-    /* HEADER */
-    .mw-header{position:fixed;top:0;left:0;width:100%;height:66px;padding:0 40px;
-      z-index:500;display:flex;align-items:center;justify-content:space-between;
-      background:rgba(4,2,14,0.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-      border-bottom:1px solid rgba(255,255,255,0.06)}
-    .logo{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;letter-spacing:5px;
-      text-transform:uppercase;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
-    .logo-sq{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#ffcc33,#d4a017);
-      display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-      box-shadow:0 0 16px rgba(255,204,51,0.4)}
-    .mw-nav{display:flex;gap:0}
-    .mw-nav a{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
-      color:rgba(255,255,255,.35);text-decoration:none;padding:6px 14px;transition:color .2s}
-    .mw-nav a:hover{color:rgba(255,255,255,.75)}
-    .mw-nav a.active{color:#d946ef}
-
-    /* VIBE LAYOUT */
-    .vibe-wrap{position:fixed;inset:0;z-index:2;padding-top:66px;
-      display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;overflow:hidden}
-
-    .vibe-left{padding:0 52px;display:flex;flex-direction:column;gap:0}
-    .vibe-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;
-      text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:24px;display:flex;gap:18px}
-    .vibe-heading{font-family:'Syne',sans-serif;font-size:clamp(64px,8vw,120px);
-      font-weight:800;line-height:.9;letter-spacing:-3px;color:#fff;text-transform:uppercase;
-      animation:fadeUp .8s ease .2s both}
-    @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-
-    .vibe-center{display:flex;align-items:center;justify-content:center;position:relative}
-    .vibe-circle{width:clamp(220px,26vw,340px);height:clamp(220px,26vw,340px);
-      border-radius:50%;background:rgba(217,70,239,.15);
-      border:1px solid rgba(255,255,255,.12);
-      display:flex;align-items:center;justify-content:center;position:relative;
-      transition:transform .5s ease,box-shadow .5s ease;flex-shrink:0;cursor:pointer}
-    .vibe-circle:hover{transform:scale(1.06);box-shadow:0 0 80px rgba(217,70,239,.5)}
-    
-    /* Music Disc / Vinyl Effect */
-    .vibe-circle-disk{position:absolute;inset:0;border-radius:50%;
-      background:
-        conic-gradient(from 0deg,rgba(255,255,255,0) 10%,rgba(255,255,255,.45) 25%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.45) 75%,rgba(255,255,255,0) 90%),
-        repeating-radial-gradient(circle,transparent,transparent 8px,rgba(255,255,255,.08) 8px,rgba(255,255,255,.08) 9px),
-        linear-gradient(135deg,#d946ef,#7c3aed);
-      animation:spinDisk 6s linear infinite;pointer-events:none}
-    
-    .vibe-circle-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-      width:28%;height:28%;border-radius:50%;background:rgba(255,255,255,.05);
-      border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;z-index:2}
-    
-    .vibe-dot{position:absolute;top:15px;left:50%;transform:translateX(-50%);
-      width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 15px rgba(255,255,255,.8);z-index:3}
-    
-    @keyframes spinDisk{to{transform:rotate(360deg)}}
-    
-    .play-icon{width:0;height:0;border-style:solid;margin-left:8px;position:relative;z-index:3;
-      border-width:22px 0 22px 38px;border-color:transparent transparent transparent #fff;
-      filter:drop-shadow(0 0 10px rgba(255,255,255,0.4))}
-
-    .vibe-right{padding:0 52px;display:flex;flex-direction:column;gap:18px;text-align:right;
-      font-family:'Cormorant Garamond',serif}
-    .vibe-right p{font-size:clamp(24px,2.5vw,36px);font-weight:300;
-      color:rgba(255,255,255,.5);line-height:1.3;
-      animation:fadeUp .8s ease calc(.2s + var(--d)) both}
-
-    /* OVERLAY */
-    .mood-overlay{
-      position:fixed;
-      top:0;left:0;right:0;bottom:0;
-      /* FIX: explicit height so sticky child works */
-      height:100vh;
-      z-index:600;
-      background:#04020e;
-      display:flex;
-      flex-direction:column;
-      transform:translateY(100%);
-      transition:transform .7s cubic-bezier(.16,1,.3,1);
-      /* FIX: overflow on the overlay itself, not a child, so sticky works */
-      overflow-y:auto;
-      overscroll-behavior:contain;
-    }
-    .mood-overlay.open{transform:translateY(0)}
-
-    /* FIX: use position:sticky — now works because overflow is on the scrolling ancestor (.mood-overlay) */
-    .overlay-header{
-      position:sticky;
-      top:0;
-      z-index:10;
-      height:58px;
-      padding:0 40px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      background:rgba(4,2,14,0.95);
-      backdrop-filter:blur(24px);
-      border-bottom:1px solid rgba(255,255,255,0.06);
-      flex-shrink:0;
-    }
-    .overlay-title{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;
-      text-transform:uppercase;color:rgba(255,255,255,.4)}
-    .overlay-close{
-      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
-      color:#fff;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;
-      text-transform:uppercase;padding:8px 18px;transition:background .2s;flex-shrink:0;
-      cursor:pointer}
-    .overlay-close:hover{background:rgba(255,255,255,.15)}
-
-    .mood-grid-wrap{
-      padding:48px 52px;
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-      gap:24px;
-      /* FIX: removed flex:1 — not needed, natural height flow is correct */
-    }
-
-    .mood-card{position:relative;border-radius:16px;overflow:hidden;
-      aspect-ratio:3/2;display:flex;align-items:flex-end;padding:24px;
-      transition:transform .35s,box-shadow .35s}
-    .mood-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
-    .mood-card-bg{position:absolute;inset:0;transition:transform .5s ease}
-    .mood-card:hover .mood-card-bg{transform:scale(1.05)}
-    .mood-card-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55) 0%,transparent 60%)}
-    .mood-card-content{position:relative;z-index:1;width:100%}
-    .mood-number{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;opacity:.7;margin-bottom:6px}
-    .mood-name{font-family:'Syne',sans-serif;font-size:clamp(16px, 1.5vw, 20px);font-weight:800;text-transform:uppercase;margin-bottom:4px;letter-spacing:-1px}
-    .mood-desc{font-size:12px;opacity:.75;line-height:1.4}
-
-    /* FIX: --accent set per card so each button matches its card's color */
-    .mc-happy  { --accent: #fbbf24 }
-    .mc-chill  { --accent: #0ea5e9 }
-    .mc-sad    { --accent: #7c3aed }
-    .mc-energetic { --accent: #ef4444 }
-    .mc-focus  { --accent: #0891b2 }
-    .mc-night  { --accent: #818cf8 }
-    .mc-player  { --accent: #d946ef }
-
-    .mood-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;
-      font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;
-      padding:8px 16px;border:1px solid var(--accent,#ffcc33);color:#fff;
-      text-decoration:none;transition:all .25s;border-radius:4px}
-    .mood-btn:hover{background:var(--accent,#ffcc33);color:#000;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 40%,transparent)}
-
-    /* Mood card backgrounds */
-    .mc-happy .mood-card-bg{background:linear-gradient(135deg,#f59e0b,#fbbf24,#d97706)}
-    .mc-chill .mood-card-bg{background:linear-gradient(135deg,#0ea5e9,#0284c7,#075985)}
-    .mc-sad .mood-card-bg{background:linear-gradient(135deg,#7c3aed,#6d28d9,#4c1d95)}
-    .mc-energetic .mood-card-bg{background:linear-gradient(135deg,#ea580c,#dc2626,#b91c1c)}
-    .mc-focus .mood-card-bg{background:linear-gradient(135deg,#0891b2,#0e7490,#155e75)}
-    .mc-night .mood-card-bg{background:linear-gradient(135deg,#1e1b4b,#312e81,#1e3a5f)}
-    .mc-player .mood-card-bg{background:linear-gradient(135deg,#d946ef,#8b00ff,#00c8ff)}
-
-    /* MOBILE FIX: compensate for fixed header, avoid collapsed layout */
-    @media(max-width:768px){
-      /* FIX: switch vibe-wrap to scroll instead of fixed, add proper top padding */
-      .vibe-wrap{
-        position:fixed;
-        grid-template-columns:1fr;
-        padding:80px 20px 20px; /* 80px = header height + gap */
-        gap:40px;
-        overflow-y:auto;
-        align-items:start;
-      }
-      .vibe-left,.vibe-right{padding:0}
-      .vibe-right{text-align:left}
-      .vibe-heading{font-size:72px}
-      .mood-grid-wrap{
-        /* FIX: horizontal padding prevents card overflow on narrow viewports */
-        padding:30px 16px;
-        grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
-      }
-      .mw-nav{display:none}
-      .overlay-header{padding:0 16px}
-    }
-
-    /* FIX: intermediate breakpoint to prevent card overflow between 500–768px */
-    @media(max-width:600px){
-      .mood-grid-wrap{
-        grid-template-columns:1fr;
-      }
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vibe Check — MoodWave</title>
+<meta name="description" content="Click the rotating CD to reveal all six moods, shift the room lighting, and enter the Music Player."/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="mw-global.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#04020e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MoodWave">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090d">
+<script type="importmap">
+  { "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  :root {
+    --v-bg1: #16102d;
+    --v-bg2: #07060d;
+    --v-accent: #8b6cff;
+    --v-accent2: #4f7cff;
+    --orbit-rx: clamp(190px, 28vw, 260px);
+    --orbit-ry: clamp(150px, 21vh, 174px);
+  }
+  html, body {
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--v-bg2);
+    color: #f4f2ee;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .vibe-stage {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 72px 20px 28px;
+    background:
+      radial-gradient(65% 60% at 50% 48%, color-mix(in srgb, var(--v-accent) 34%, transparent), transparent 72%),
+      radial-gradient(50% 48% at 20% 20%, color-mix(in srgb, var(--v-accent2) 22%, transparent), transparent 74%),
+      radial-gradient(80% 80% at 50% 50%, var(--v-bg1) 0%, var(--v-bg2) 100%);
+    transition: background .7s ease;
+  }
+
+  .vibe-glow {
+    position: absolute;
+    width: clamp(320px, 52vmin, 540px);
+    height: clamp(320px, 52vmin, 540px);
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--v-accent) 32%, transparent) 0%, transparent 68%);
+    filter: blur(28px);
+    pointer-events: none;
+    transition: background .6s ease;
+    z-index: 0;
+  }
+
+  #waveLine {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    width: 100vw;
+    height: clamp(180px, 32vh, 280px);
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .vibe-top {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    margin-bottom: clamp(10px, 1.8vh, 18px);
+  }
+  .vibe-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--v-accent);
+    margin-bottom: 6px;
+    transition: color .4s ease;
+  }
+  .vibe-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 52px);
+    line-height: 1;
+    color: #f4f2ee;
+  }
+  .vibe-title em { font-style: italic; color: var(--v-accent); transition: color .4s ease; }
+
+  .cd-arena {
+    position: relative;
+    width: calc(var(--orbit-rx) * 2 + 160px);
+    height: calc(var(--orbit-ry) * 2 + 76px);
+    max-width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+    z-index: 4;
+  }
+  .cd-shadow {
+    position: absolute;
+    bottom: 6%;
+    width: clamp(220px, 34vmin, 320px);
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.22) 48%, transparent 74%);
+    filter: blur(8px);
+    pointer-events: none;
+    z-index: 1;
+    transition: transform .4s ease, opacity .4s ease;
+  }
+  .cd-arena.is-open .cd-shadow { transform: scale(0.72); opacity: 0.55; }
+
+  .cd-aura {
+    position: absolute;
+    width: clamp(330px, 50vmin, 455px);
+    height: clamp(330px, 50vmin, 455px);
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--v-accent) 26%, transparent);
+    box-shadow:
+      0 0 90px color-mix(in srgb, var(--v-accent) 24%, transparent),
+      inset 0 0 60px color-mix(in srgb, var(--v-accent2) 14%, transparent);
+    pointer-events: none;
+    transition: transform .5s ease, opacity .5s ease, border-color .5s ease, box-shadow .5s ease;
+  }
+  .cd-aura::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 1px dashed rgba(244,242,238,0.1);
+    animation: spinCdSlow 36s linear infinite reverse;
+  }
+  .cd-arena.is-open .cd-aura { transform: scale(1.06); opacity: .7; }
+  @keyframes spinCdSlow { to { transform: rotate(360deg); } }
+
+  .cd-btn {
+    position: relative;
+    width: clamp(290px, 44vmin, 396px);
+    height: clamp(290px, 44vmin, 396px);
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    box-shadow:
+      0 42px 110px rgba(0, 0, 0, 0.72),
+      0 0 110px color-mix(in srgb, var(--v-accent) 34%, transparent),
+      0 0 0 6px rgba(255, 255, 255, 0.04),
+      inset 0 0 42px rgba(255, 255, 255, 0.18);
+    transition: transform .48s cubic-bezier(.22,1,.36,1), box-shadow .5s ease, border-color .5s ease;
+    z-index: 3;
+  }
+  .cd-btn:hover {
+    transform: scale(1.035);
+    box-shadow:
+      0 46px 120px rgba(0, 0, 0, 0.78),
+      0 0 130px color-mix(in srgb, var(--v-accent) 46%, transparent),
+      0 0 0 8px rgba(255, 255, 255, 0.06),
+      inset 0 0 46px rgba(255, 255, 255, 0.24);
+  }
+  .cd-btn:focus-visible { outline: 2px solid #fff; outline-offset: 8px; }
+  .cd-arena.is-open .cd-btn { transform: scale(0.68) !important; }
+
+  .cd-webgl {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cd-btn.has-webgl .cd-disc { display: none; }
+  .cd-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+      conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--v-accent) 72%, #1d1d2b) 0deg,
+        rgba(255, 255, 255, 0.44) 24deg,
+        rgba(56, 189, 248, 0.42) 48deg,
+        color-mix(in srgb, var(--v-accent2) 66%, #141422) 86deg,
+        rgba(244, 162, 97, 0.36) 118deg,
+        rgba(255, 255, 255, 0.48) 144deg,
+        rgba(192, 132, 252, 0.48) 174deg,
+        color-mix(in srgb, var(--v-accent) 60%, #10101a) 210deg,
+        rgba(255, 255, 255, 0.4) 244deg,
+        rgba(45, 212, 191, 0.38) 274deg,
+        color-mix(in srgb, var(--v-accent2) 70%, #161626) 314deg,
+        rgba(251, 113, 133, 0.32) 338deg,
+        color-mix(in srgb, var(--v-accent) 72%, #1d1d2b) 360deg
+      );
+    animation: spinCd 9s linear infinite;
+    transition: background .6s ease;
+  }
+  .cd-disc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(
+        circle at center,
+        rgba(255,255,255,0.038) 0px,
+        rgba(255,255,255,0.038) 1px,
+        transparent 1px,
+        transparent 2.4px
+      ),
+      radial-gradient(circle at center, transparent 0 30%, rgba(255,255,255,0.08) 31%, transparent 33%, rgba(0,0,0,0.18) 92%, rgba(255,255,255,0.38) 100%);
+  }
+  .cd-disc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      conic-gradient(
+        from 30deg,
+        transparent 0deg 26deg,
+        rgba(255,255,255,0.34) 44deg,
+        transparent 62deg 204deg,
+        rgba(255,255,255,0.28) 224deg,
+        transparent 246deg 360deg
+      );
+    mix-blend-mode: overlay;
+  }
+  @keyframes spinCd { to { transform: rotate(360deg); } }
+
+  /* Integrated optical-glass spindle/hub — materially continuous with the CD */
+  .cd-hub {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0.02) 72%, rgba(16,18,28,0.16) 100%);
+    backdrop-filter: blur(8px) saturate(1.25);
+    -webkit-backdrop-filter: blur(8px) saturate(1.25);
+    border: 1px solid rgba(255,255,255,0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 4px rgba(255,255,255,0.06),
+      inset 0 1px 2px rgba(255,255,255,0.52),
+      inset 0 -2px 10px color-mix(in srgb, var(--v-accent) 18%, transparent),
+      0 0 22px color-mix(in srgb, var(--v-accent) 22%, transparent);
+    transition: border-color .28s ease, box-shadow .28s ease, background .28s ease;
+  }
+  .cd-hub::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    pointer-events: none;
+  }
+  .cd-play-core {
+    position: relative;
+    width: 56%;
+    height: 56%;
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,0.22) 0%, rgba(235,244,255,0.06) 52%, rgba(8,10,18,0.18) 100%);
+    backdrop-filter: blur(10px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    border: 1px solid rgba(240,248,255,0.52);
+    color: rgba(245,250,255,0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,0.62),
+      inset 0 -1px 6px rgba(10,14,28,0.24),
+      0 4px 18px rgba(0,0,0,0.22),
+      0 0 18px color-mix(in srgb, var(--v-accent) 26%, transparent);
+    transition: border-color .25s ease, color .25s ease, box-shadow .25s ease, transform .2s cubic-bezier(.22,1,.36,1), background .25s ease;
+  }
+  .cd-play-core svg {
+    width: 40%;
+    height: 40%;
+    margin-left: 6%;
+    display: block;
+    filter: drop-shadow(0 1px 6px rgba(8,12,24,0.48)) drop-shadow(0 0 8px rgba(200,228,255,0.38));
+    transition: filter .25s ease, transform .2s ease;
+  }
+  .cd-btn:hover .cd-hub,
+  .cd-btn:focus-visible .cd-hub {
+    border-color: color-mix(in srgb, var(--v-accent) 65%, rgba(255,255,255,0.68));
+    box-shadow:
+      inset 0 0 0 4px rgba(255,255,255,0.1),
+      inset 0 1px 3px rgba(255,255,255,0.68),
+      0 0 32px color-mix(in srgb, var(--v-accent) 36%, transparent);
+  }
+  .cd-btn:hover .cd-play-core,
+  .cd-btn:focus-visible .cd-play-core {
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,0.34) 0%, color-mix(in srgb, var(--v-accent) 22%, rgba(235,244,255,0.1)) 58%, rgba(10,12,22,0.16) 100%);
+    border-color: color-mix(in srgb, var(--v-accent) 72%, #f4f9ff);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,0.78),
+      0 6px 22px rgba(0,0,0,0.28),
+      0 0 28px color-mix(in srgb, var(--v-accent) 52%, transparent);
+    transform: scale(1.06);
+  }
+  .cd-btn:active .cd-play-core { transform: scale(0.95); }
+  .cd-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--v-accent) 85%, #e8f4ff); outline-offset: 8px; }
+  .cd-btn:hover .cd-play-core svg {
+    filter: drop-shadow(0 1px 6px rgba(8,12,24,0.52)) drop-shadow(0 0 14px color-mix(in srgb, var(--v-accent) 75%, #e8f4ff));
+  }
+
+  /* Radial mood options around the CD — always above the disc */
+  .mood-orbit {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .orbit-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--mc) 55%, rgba(244,242,238,0.22));
+    background: rgba(10, 10, 16, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f4f2ee;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.4);
+    transition: transform .48s cubic-bezier(.22,1,.36,1), opacity .32s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
+    transition-delay: calc(var(--i) * 40ms);
+    white-space: nowrap;
+  }
+  .orbit-item::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mc);
+    box-shadow: 0 0 10px var(--mc);
+  }
+  .cd-arena.is-open .orbit-item {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(
+      calc(-50% + cos(var(--angle)) * var(--orbit-rx)),
+      calc(-50% + sin(var(--angle)) * var(--orbit-ry))
+    ) scale(1);
+  }
+  .orbit-item:hover,
+  .orbit-item[aria-pressed="true"] {
+    background: var(--mc);
+    color: #09090d;
+    border-color: var(--mc);
+    box-shadow: 0 0 28px color-mix(in srgb, var(--mc) 55%, transparent);
+    font-weight: 700;
+  }
+  .orbit-item[aria-pressed="true"]::before { background: #09090d; box-shadow: none; }
+
+  .vibe-bottom {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(12px, 2.6vh, 22px);
+    text-align: center;
+  }
+  .selected-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(244, 242, 238, 0.78);
+  }
+  .selected-meta strong { color: var(--v-accent); font-weight: 400; }
+
+  .btn-confirm {
+    min-height: 46px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 999px;
+    background: #f4f2ee;
+    color: #09090d;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+    transition: background .22s ease, color .22s ease, transform .18s ease, box-shadow .22s ease;
+  }
+  .btn-confirm:hover {
+    background: var(--v-accent);
+    color: #09090d;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px color-mix(in srgb, var(--v-accent) 42%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cd-webgl {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cd-btn.has-webgl .cd-disc { display: none; }
+  .cd-disc { animation: none; }
+    .orbit-item, .vibe-stage, .cd-btn { transition: none; }
+  }
+  @media (max-width: 600px) {
+    :root { --orbit-rx: 146px; --orbit-ry: 156px; }
+    .cd-btn { width: 224px; height: 224px; }
+    .cd-aura { width: 256px; height: 256px; }
+    .cd-arena.is-open .cd-btn { transform: scale(0.7); }
+    .orbit-item { min-height: 38px; padding: 0 13px; font-size: 11px; letter-spacing: .1em; }
+    .cd-arena { width: 100%; height: 376px; }
+  }
+</style>
 </head>
-<body>
-
-<div class="grid-bg"></div>
-
+<body data-mood="Night">
 <header class="mw-header">
-  <a href="index.html" class="logo"><div class="logo-sq">🎵</div>MoodWave</a>
+  <a href="mood.html" class="logo"><img class="mw-mark" src="brand-mark.svg" alt="" width="28" height="28"><span class="mw-wordmark">Mood<em>Wave</em></span></a>
   <nav class="mw-nav">
-    <a href="index.html">Home</a>
     <a href="mood.html" class="active">Vibe Check</a>
     <a href="player.html">Player</a>
-    <a href="discover.html">Discover</a>
-    <a href="live.html">Live Stage</a>
-    <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
-    <a href="studio.html">Play</a>
+    <a href="studio.html">MoodBeats</a>
   </nav>
 </header>
 
-<div class="vibe-wrap">
-  <div class="vibe-left">
-    <div class="vibe-tag">
-      <span>Vol. 1</span><span>Mood Edition</span><span>All Genres</span>
-    </div>
-    <div class="vibe-heading">Vibe<br>Check.</div>
-  </div>
-  <div class="vibe-center">
-    <div class="vibe-circle" id="openMoods" title="Open Moods" role="button" tabindex="0" aria-label="Open mood selector">
-      <div class="vibe-circle-disk"></div>
-      <div class="vibe-circle-label"></div>
-      <div class="vibe-dot"></div>
-      <div class="play-icon"></div>
-    </div>
-  </div>
-  <div class="vibe-right">
-    <p style="--d:0s">Six moods.</p>
-    <p style="--d:.1s">Infinite music.</p>
-    <p style="--d:.2s">What color is<br>your energy today?</p>
-  </div>
-</div>
+<main class="vibe-stage" id="vibeStage">
+  <div class="vibe-glow" aria-hidden="true"></div>
+  <canvas id="waveLine" aria-hidden="true"></canvas>
 
-<div class="mood-overlay" id="moodOverlay" aria-modal="true" role="dialog" aria-label="Choose your mood">
-
-  <div class="overlay-header">
-    <span class="overlay-title">Choose Your Mood</span>
-    <button class="overlay-close" id="closeMoods" aria-label="Close mood selector">✕ &nbsp;Close</button>
+  <div class="vibe-top">
+    <div class="vibe-eyebrow" id="vibeEyebrow">Vibe Check · Spin Your Mood</div>
+    <h1 class="vibe-title" id="vibeTitle">Tap the disc for <em>Night.</em></h1>
   </div>
 
-  <div class="mood-grid-wrap">
-    <div class="mood-card mc-happy">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">01</div>
-        <div class="mood-name">Happy</div>
-        <div class="mood-desc">Feel-good anthems to lift your spirits sky high.</div>
-        <a href="happy.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-chill">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">02</div>
-        <div class="mood-name">Chill</div>
-        <div class="mood-desc">Smooth, laid-back vibes for your downtime.</div>
-        <a href="chill.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-sad">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">03</div>
-        <div class="mood-name">Sad</div>
-        <div class="mood-desc">Cathartic melodies for tender moments.</div>
-        <a href="sad.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-energetic">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">04</div>
-        <div class="mood-name">Energetic</div>
-        <div class="mood-desc">High-octane bangers to fuel your fire.</div>
-        <a href="energetic.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-night">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">05</div>
-        <div class="mood-name">Night</div>
-        <div class="mood-desc">Late-night drives and city lights soundtrack.</div>
-        <a href="night.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-focus">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">06</div>
-        <div class="mood-name">Focus</div>
-        <div class="mood-desc">Deep concentration and flow state music.</div>
-        <a href="focus.html" class="mood-btn">Listen →</a>
-      </div>
-    </div>
-    <div class="mood-card mc-player">
-      <div class="mood-card-bg"></div>
-      <div class="mood-card-content">
-        <div class="mood-number">07</div>
-        <div class="mood-name">Player</div>
-        <div class="mood-desc">Blend multiple moods into one custom playlist.</div>
-        <a href="player.html" class="mood-btn">Mix Now →</a>
-      </div>
-    </div>
+  <div class="cd-arena" id="cdArena">
+    <div class="cd-aura" aria-hidden="true"></div>
+    <div class="cd-shadow" aria-hidden="true"></div>
+    <button type="button" class="cd-btn" id="cdBtn" aria-expanded="false" aria-controls="moodOrbit" aria-label="Toggle mood selector ring around CD">
+      <span class="cd-disc" aria-hidden="true"></span>
+      <span class="cd-webgl" id="cdWebgl" aria-hidden="true"></span>
+      <span class="cd-hub" aria-hidden="true"><span class="cd-play-core"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></span></span>
+    </button>
+    <div class="mood-orbit" id="moodOrbit" role="group" aria-label="Mood options"></div>
   </div>
-</div>
+
+  <div class="vibe-bottom">
+    <div class="selected-meta" id="selectedMeta"><strong>Night</strong> · 85–110 BPM feel · Deep &amp; atmospheric</div>
+    <a class="btn-confirm" id="confirmBtn" href="player.html?mood=Night">Play Night Vibe <span aria-hidden="true">→</span></a>
+  </div>
+</main>
 
 <script>
-  const overlay = document.getElementById('moodOverlay');
-  const openBtn = document.getElementById('openMoods');
-  const closeBtn = document.getElementById('closeMoods');
+(() => {
+  const MOODS = [
+    { id: 'Happy', accent: '#f59e0b', accent2: '#fb7185', bg1: '#3b2406', bg2: '#0f0902', bpm: '116–128 BPM', feel: 'Bright & uplifting', angle: '-90deg' },
+    { id: 'Chill', accent: '#38bdf8', accent2: '#2dd4bf', bg1: '#072a3b', bg2: '#020b10', bpm: '72–90 BPM', feel: 'Warm & unhurried', angle: '-30deg' },
+    { id: 'Focus', accent: '#2dd4bf', accent2: '#4f7cff', bg1: '#092b2b', bg2: '#040b0d', bpm: '80–98 BPM', feel: 'Crisp & steady', angle: '30deg' },
+    { id: 'Night', accent: '#8b6cff', accent2: '#4f7cff', bg1: '#1a1236', bg2: '#07060d', bpm: '85–110 BPM', feel: 'Deep & atmospheric', angle: '90deg' },
+    { id: 'Sad', accent: '#7c8ee6', accent2: '#6366f1', bg1: '#151c3d', bg2: '#050711', bpm: '60–78 BPM', feel: 'Quiet & reflective', angle: '150deg' },
+    { id: 'Energetic', accent: '#f43f5e', accent2: '#f97316', bg1: '#3b0e19', bg2: '#0e0306', bpm: '128–145 BPM', feel: 'Punchy & kinetic', angle: '210deg' },
+  ];
 
-  function openOverlay() {
-    overlay.classList.add('open');
-    overlay.scrollTop = 0;
-    closeBtn.focus();
+  const root = document.documentElement;
+  const cdArena = document.getElementById('cdArena');
+  const cdBtn = document.getElementById('cdBtn');
+  const moodOrbit = document.getElementById('moodOrbit');
+  const vibeTitle = document.getElementById('vibeTitle');
+  const vibeEyebrow = document.getElementById('vibeEyebrow');
+  const selectedMeta = document.getElementById('selectedMeta');
+  const confirmBtn = document.getElementById('confirmBtn');
+
+  let open = false;
+  let active = 'Night';
+
+  function setMood(id) {
+    const m = MOODS.find((x) => x.id === id) || MOODS[3];
+    active = m.id;
+    document.body.dataset.mood = m.id;
+    root.style.setProperty('--v-accent', m.accent);
+    root.style.setProperty('--v-accent2', m.accent2);
+    root.style.setProperty('--v-bg1', m.bg1);
+    root.style.setProperty('--v-bg2', m.bg2);
+    vibeEyebrow.textContent = `Vibe Check · ${m.bpm} feel`;
+    vibeTitle.innerHTML = `${open ? 'Pick your mood:' : 'Ready for'} <em>${m.id}.</em>`;
+    selectedMeta.innerHTML = `<strong>${m.id}</strong> · ${m.bpm} feel · ${m.feel}`;
+    confirmBtn.href = `player.html?mood=${encodeURIComponent(m.id)}`;
+    confirmBtn.innerHTML = `Play ${m.id} Vibe <span aria-hidden="true">→</span>`;
+    window.__mwCD?.setMoodColors(m.accent, m.accent2);
+    moodOrbit.querySelectorAll('.orbit-item').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mood === m.id));
+    });
   }
-  function closeOverlay() {
-    overlay.classList.remove('open');
-    openBtn.focus();
+
+  function setOpen(next) {
+    open = next;
+    cdBtn.style.transform = '';
+    cdArena.classList.toggle('is-open', open);
+    cdBtn.setAttribute('aria-expanded', String(open));
+    vibeTitle.innerHTML = `${open ? 'Pick your mood:' : 'Tap the disc for'} <em>${active}.</em>`;
   }
 
-  openBtn.addEventListener('click', openOverlay);
-  closeBtn.addEventListener('click', closeOverlay);
+  moodOrbit.replaceChildren(...MOODS.map((m, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'orbit-item';
+    btn.dataset.mood = m.id;
+    btn.textContent = m.id;
+    btn.style.setProperty('--mc', m.accent);
+    btn.style.setProperty('--angle', m.angle);
+    btn.style.setProperty('--i', String(i));
+    btn.setAttribute('aria-pressed', String(m.id === active));
+    btn.addEventListener('click', () => {
+      setMood(m.id);
+    });
+    return btn;
+  }));
 
-  // FIX: keyboard support for the vibe circle (div acting as button)
-  openBtn.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOverlay(); }
+  cdBtn.addEventListener('click', () => setOpen(!open));
+
+  // Subtle physical 3D tilt following pointer on desktop
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cdBtn.addEventListener('pointermove', (e) => {
+      if (open || e.pointerType !== 'mouse') return;
+      const r = cdBtn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      cdBtn.style.transform = `perspective(900px) rotateY(${dx * 8}deg) rotateX(${-dy * 8}deg) scale(1.03)`;
+    });
+    cdBtn.addEventListener('pointerleave', () => {
+      cdBtn.style.transform = '';
+    });
+  }
+
+  const paramMood = new URLSearchParams(location.search).get('mood');
+  if (paramMood && MOODS.some((m) => m.id.toLowerCase() === paramMood.toLowerCase())) {
+    const hit = MOODS.find((m) => m.id.toLowerCase() === paramMood.toLowerCase());
+    setMood(hit.id);
+  } else {
+    setMood('Night');
+  }
+
+  // Full-width layered music wave flowing behind the rotating CD
+  const wCanvas = document.getElementById('waveLine');
+  const wCtx = wCanvas.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let wRaf = 0;
+
+  function sizeWave() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = wCanvas.getBoundingClientRect();
+    wCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    wCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    return { w: wCanvas.width, h: wCanvas.height, dpr };
+  }
+
+  function renderWave(ts = 0) {
+    if (document.hidden) { wRaf = 0; return; }
+    const { w, h, dpr } = sizeWave();
+    const cs = getComputedStyle(document.documentElement);
+    const c1 = cs.getPropertyValue('--v-accent').trim() || '#8b6cff';
+    const c2 = cs.getPropertyValue('--v-accent2').trim() || '#4f7cff';
+    const t = ts * 0.0014;
+    const mid = h / 2;
+
+    wCtx.clearRect(0, 0, w, h);
+
+    const layers = [
+      { amp: 0.3, freq: 0.0042, speed: 1.0, phase: 0.0, alpha: 0.92, lw: 2.2, color: c1, glow: 22 },
+      { amp: 0.21, freq: 0.0068, speed: -0.78, phase: 1.6, alpha: 0.52, lw: 1.4, color: c2, glow: 14 },
+      { amp: 0.13, freq: 0.011, speed: 1.35, phase: 3.1, alpha: 0.32, lw: 1.0, color: '#f4f2ee', glow: 8 },
+    ];
+
+    for (const L of layers) {
+      wCtx.save();
+      wCtx.beginPath();
+      const grad = wCtx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.14, L.color);
+      grad.addColorStop(0.5, L.color);
+      grad.addColorStop(0.86, L.color);
+      grad.addColorStop(1, 'transparent');
+      wCtx.strokeStyle = grad;
+      wCtx.globalAlpha = L.alpha;
+      wCtx.lineWidth = L.lw * dpr;
+      wCtx.shadowColor = L.color;
+      wCtx.shadowBlur = L.glow * dpr;
+
+      const step = Math.max(3, Math.floor(4 * dpr));
+      for (let x = 0; x <= w; x += step) {
+        const nx = x / w;
+        const env = Math.sin(nx * Math.PI);
+        const y = mid
+          + Math.sin((x / dpr) * L.freq + t * L.speed + L.phase) * (h * L.amp) * env
+          + Math.cos((x / dpr) * L.freq * 1.9 - t * 0.65 + L.phase) * (h * L.amp * 0.28) * env;
+        x === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
+      }
+      wCtx.stroke();
+      wCtx.restore();
+    }
+
+    if (!reduced) wRaf = requestAnimationFrame(renderWave);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
+    else if (!document.hidden && !wRaf) renderWave();
   });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && overlay.classList.contains('open')) closeOverlay();
-  });
-
-
+  window.addEventListener('pagehide', () => { if (wRaf) cancelAnimationFrame(wRaf); });
+  renderWave();
+})();
 </script>
+<script type="module">
+  import { createOpticalCD } from './mw-cd3d.js';
+  const host = document.getElementById('cdWebgl');
+  const cdBtn = document.getElementById('cdBtn');
+  const cs = getComputedStyle(document.documentElement);
+  const cd = createOpticalCD(host, {
+    accent: cs.getPropertyValue('--v-accent').trim() || '#8b6cff',
+    accent2: cs.getPropertyValue('--v-accent2').trim() || '#4f7cff',
+    playing: true,
+    baseSpeed: 0.28,
+  });
+  if (cd) {
+    window.__mwCD = cd;
+    cdBtn.classList.add('has-webgl');
+    window.addEventListener('pagehide', () => cd.dispose());
+  }
+</script>
+<script src="mw-nav.js"></script>
 <script src="mw-cursor.js"></script>
-<script src="mw-player.js"></script>
-<script src="mw-lists.js"></script>
-<script src="mw-merge.js"></script>
-<script src="mw-account.js"></script>
 </body>
 </html>

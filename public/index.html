@@ -1,155 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>MoodWave — Music for Every State of Mind</title>
-  <meta name="description" content="MoodWave is a mood-adaptive music streaming platform. Discover the perfect soundtrack for how you feel — right now, in this moment."/>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-  <link rel="stylesheet" href="mw-global.css"/>
-  <style>
-    html,body{overflow:hidden;height:100%}
-
-    #bars{position:fixed;inset:0;width:100%;height:100%;z-index:0;
-      mask-image:linear-gradient(to bottom,transparent 0%,black 18%,black 82%,transparent 100%);
-      -webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 18%,black 82%,transparent 100%);
-      opacity:.42}
-    .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
-      background:
-        radial-gradient(ellipse 70% 80% at 50% 50%,rgba(4,2,14,.92) 0%,rgba(4,2,14,.6) 55%,transparent 100%),
-        radial-gradient(ellipse 100% 35% at 50% 0%,rgba(4,2,14,.98) 0%,transparent 100%),
-        radial-gradient(ellipse 100% 35% at 50% 100%,rgba(4,2,14,.98) 0%,transparent 100%)}
-
-    .hero{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
-      align-items:center;justify-content:center;text-align:center;padding:66px 24px 0}
-
-    .eyebrow{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;
-      color:rgba(217,70,239,.75);margin-bottom:28px;
-      display:flex;align-items:center;justify-content:center;gap:14px;
-      opacity:0;animation:fadeUp .8s ease .2s forwards}
-    .eyebrow::before,.eyebrow::after{content:'';width:28px;height:1px;
-      background:linear-gradient(90deg,transparent,rgba(217,70,239,.6),transparent)}
-
-    .h1{font-family:'Cormorant Garamond',serif;
-      font-size:clamp(48px,7.5vw,108px);font-weight:400;line-height:1.02;
-      letter-spacing:-2px;margin-bottom:24px;white-space:nowrap;
-      opacity:0;animation:fadeUp 1s cubic-bezier(.16,1,.3,1) .35s forwards}
-    .w-plain{color:#fff}
-    .w-italic{font-style:italic;color:rgba(255,255,255,.5)}
-
-    .sub{font-size:18px;font-weight:300;color:rgba(255,255,255,.45);
-      max-width:480px;line-height:1.75;margin-bottom:44px;
-      opacity:0;animation:fadeUp .8s ease .75s forwards}
-
-    .btns{display:flex;align-items:center;justify-content:center;gap:24px;
-      opacity:0;animation:fadeUp .8s ease .9s forwards}
-    .btn-main{display:inline-flex;align-items:center;gap:10px;
-      font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
-      letter-spacing:2.5px;text-transform:uppercase;
-      color:#04020e;background:#fff;padding:16px 44px;position:relative;overflow:hidden;
-      transition:color .35s}
-    .btn-main::after{content:'';position:absolute;inset:0;
-      background:linear-gradient(135deg,#ffcc33,#d4a017);
-      transform:translateX(-102%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
-    .btn-main:hover::after{transform:translateX(0)}
-    .btn-main:hover{color:#fff}
-    .btn-main span,.btn-main em{position:relative;z-index:1;font-style:normal}
-    .btn-arrow{position:relative;z-index:1;transition:transform .3s;font-style:normal}
-    .btn-main:hover .btn-arrow{transform:translateX(5px)}
-
-    .btn-ghost{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:2px;text-transform:uppercase;
-      color:rgba(255,255,255,.4);padding:16px 4px;
-      border-bottom:1px solid rgba(255,255,255,.2);
-      transition:color .25s,border-color .25s}
-    .btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.6)}
-
-    .scroll-hint{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:3;
-      display:flex;flex-direction:column;align-items:center;gap:8px;
-      opacity:0;animation:fadeUp .8s ease 1.5s forwards}
-    .scroll-txt{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.2)}
-    .scroll-bar{width:1px;height:44px;background:linear-gradient(180deg,rgba(217,70,239,.7),transparent);animation:barPulse 2s ease-in-out infinite}
-    @keyframes barPulse{
-      0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}
-      51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-
-    .coord{position:fixed;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;
-      color:rgba(255,255,255,.15);z-index:3;pointer-events:none;
-      opacity:0;animation:fadeUp .8s ease 1.6s forwards}
-    .coord-tl{top:80px;left:24px}.coord-tr{top:80px;right:24px;text-align:right}
-    .coord-bl{bottom:20px;left:24px}.coord-br{bottom:20px;right:24px;text-align:right}
-
-    @media(max-width:640px){.h1{font-size:52px;letter-spacing:-1px;white-space:normal}.coord{display:none}}
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MoodWave — Sound You Can Feel</title>
+<meta name="description" content="Discover your next sound, watch the beat become light, and step into MoodBeats inside the same musical universe."/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="mw-global.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#04020e">
-</head>
-<body>
-<canvas id="bars"></canvas>
-<div class="vignette"></div>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MoodWave">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060510">
+<script type="importmap">
+  { "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100svh;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #060510;
+    color: #f4f2ee;
+    font-family: 'Syne', sans-serif;
+  }
 
+  .world-hero {
+    position: relative;
+    min-height: 100svh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 84px clamp(20px, 5vw, 64px) 48px;
+    overflow: hidden;
+  }
+
+  #worldCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 28px 32px;
+    border-radius: 32px;
+    background: radial-gradient(ellipse at 50% 45%, #060510ed 10%, #060510b8 54%, transparent 76%);
+    max-width: min(820px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: rgba(244, 242, 238, 0.72);
+  }
+  .hero-eyebrow::before,
+  .hero-eyebrow::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: rgba(244, 242, 238, 0.28);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(54px, 8.6vw, 118px);
+    line-height: .94;
+    letter-spacing: -0.025em;
+    color: #f4f2ee;
+    margin-bottom: 20px;
+    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  }
+  .hero-title em {
+    font-style: italic;
+    background: linear-gradient(95deg, #c084fc 0%, #818cf8 55%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 540px;
+    font-size: clamp(14px, 1.4vw, 16px);
+    line-height: 1.6;
+    color: rgba(244, 242, 238, 0.72);
+    margin-bottom: 30px;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .cta-main {
+    min-height: 48px;
+    padding: 0 30px;
+    border-radius: 999px;
+    background: #f4f2ee;
+    color: #09090d;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+    transition: background .2s ease, color .2s ease, transform .18s ease, box-shadow .2s ease;
+  }
+  .cta-main:hover { background: var(--mw-accent, #a855f7); color: #fff; transform: translateY(-2px); box-shadow: 0 14px 40px rgba(168, 85, 247, 0.4); }
+  .cta-alt {
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: rgba(8, 7, 18, 0.56);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(244, 242, 238, 0.24);
+    color: #f4f2ee;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    transition: border-color .2s ease, background .2s ease, transform .18s ease;
+  }
+  .cta-alt:hover { border-color: var(--mw-accent, #a855f7); background: rgba(139, 108, 255, 0.16); transform: translateY(-1px); }
+
+  @media (max-width: 640px) {
+    .hero-ctas { flex-direction: column; width: 100%; max-width: 300px; }
+    .cta-main, .cta-alt { width: 100%; justify-content: center; }
+  }
+  @media (max-width: 480px) {
+    .hero-content { padding-inline: 4px; }
+    .hero-eyebrow { letter-spacing: .12em; gap: 8px; }
+    .hero-title { font-size: clamp(42px, 14vw, 60px); }
+    .hero-ctas { width: 100%; }
+    .hero-ctas a { padding-inline: 12px; }
+  }
+</style>
+</head>
+<body data-mood="Night">
 <header class="mw-header">
-  <a href="index.html" class="logo"><div class="logo-sq">🎵</div>MoodWave</a>
+  <a href="index.html" class="logo"><img class="mw-mark" src="brand-mark.svg" alt="" width="28" height="28"><span class="mw-wordmark">Mood<em>Wave</em></span></a>
   <nav class="mw-nav">
-    <a href="index.html" class="active">Home</a>
     <a href="mood.html">Vibe Check</a>
     <a href="player.html">Player</a>
-    <a href="discover.html">Discover</a>
-    <a href="live.html">Live Stage</a>
-    <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
-    <a href="studio.html">Play</a>
+    <a href="studio.html">MoodBeats</a>
   </nav>
 </header>
 
-<div class="coord coord-tl">MW_V1.0</div>
-<div class="coord coord-tr">MOOD-ADAPTIVE MUSIC</div>
-<div class="coord coord-bl">© 2026 MOODWAVE</div>
-<div class="coord coord-br">6 MOODS · 180+ TRACKS</div>
+<main class="world-hero">
+  <canvas id="worldCanvas" aria-hidden="true"></canvas>
 
-<section class="hero">
-  <div class="eyebrow">Est. 2026 · Mood-Adaptive Music</div>
-  <h1 class="h1">
-    <span class="w-plain">Music </span><span class="w-italic">for every </span><span class="w-plain">state </span><span class="grad-text">of mind.</span>
-  </h1>
-  <p class="sub">Discover the perfect soundtrack for how you feel — right now, in this moment.</p>
-  <div class="btns">
-    <a href="mood.html" class="btn-main"><span>Get Started</span><em class="btn-arrow">→</em></a>
-    <a href="discover.html" class="btn-ghost">Explore →</a>
+  <div class="hero-content">
+    <div class="hero-eyebrow">MoodWave · The Listening World</div>
+    <h1 class="hero-title">Let the music <em>move.</em></h1>
+    <p class="hero-sub">Discover your next sound, watch the beat become light, then step into MoodBeats to play piano and guitar inside the same musical universe.</p>
+    <div class="hero-ctas">
+      <a class="cta-main" href="mood.html">Listen with MoodWave →</a>
+      <a class="cta-alt" href="studio.html">Create with MoodBeats</a>
+      <a class="cta-alt" href="visualizer.html">Open the Sound World</a>
+    </div>
   </div>
-</section>
+</main>
 
-<div class="scroll-hint">
-  <a href="mood.html" style="text-decoration:none"><span class="scroll-txt">Explore</span></a>
-  <div class="scroll-bar"></div>
-</div>
+<script type="module">
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  import { createSoundWorld } from './mw-sound-world.js';
 
-<script>
-const canvas = document.getElementById('bars');
-const ctx = canvas.getContext('2d');
-function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
-resize();window.addEventListener('resize',resize);
-const barCount=160,barWidth=8;let t=0;
-function animate(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  for(let i=0;i<barCount;i++){
-    const x=i*(barWidth+3);
-    const height=(Math.sin(i*.25+t)+1)*140+(Math.cos(i*.15+t*1.3)+1)*80;
-    const gradient=ctx.createLinearGradient(0,0,0,canvas.height);
-    gradient.addColorStop(0,'rgba(255,0,255,0.9)');
-    gradient.addColorStop(0.5,'rgba(140,0,255,0.9)');
-    gradient.addColorStop(1,'rgba(0,200,255,0.9)');
-    ctx.fillStyle=gradient;ctx.shadowColor='rgba(217,70,239,1)';ctx.shadowBlur=25;
-    ctx.fillRect(x,canvas.height/2-height/2,barWidth,height);
-  }
-  t+=0.05;requestAnimationFrame(animate);
-}
-animate();
+  const canvas = document.getElementById('worldCanvas');
+  const world = createSoundWorld(canvas, { mood: 'Night', mode: 'terrain' });
+  window.addEventListener('pagehide', () => world.dispose?.());
 </script>
+<script src="mw-nav.js"></script>
 <script src="mw-cursor.js"></script>
-<script src="mw-player.js"></script>
-<script src="mw-lists.js"></script>
-<script src="mw-merge.js"></script>
-<script src="mw-account.js"></script>
 </body>
 </html>

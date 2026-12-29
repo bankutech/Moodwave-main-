@@ -1,12 +1,39 @@
 {
   "name": "MoodWave",
   "short_name": "MoodWave",
-  "start_url": "index.html",
+  "description": "Mood-adaptive music player, Web Audio visualizer, and 3D piano & guitar studio.",
+  "id": "index.html",
+  "start_url": "player.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#04020e",
-  "theme_color": "#04020e",
+  "orientation": "any",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "categories": ["music", "entertainment"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "brand-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -5,7 +5,11 @@ const { HttpError } = require('../errors');
 const v = require('../validate');
 
 const SONGS_PATH = path.join(__dirname, '..', 'data', 'guitar-songs.json');
-const readSongs = () => JSON.parse(fs.readFileSync(SONGS_PATH, 'utf8'));
+let cachedSongs = null;
+const readSongs = () => {
+  if (!cachedSongs) cachedSongs = JSON.parse(fs.readFileSync(SONGS_PATH, 'utf8'));
+  return cachedSongs;
+};
 
 router.get('/songs', (req, res) => {
   const q = (v.text(req.query.q, 'q', 80) || '').toLowerCase();

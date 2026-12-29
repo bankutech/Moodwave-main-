@@ -1,4 +1,5 @@
 import { ctx, wake, noteName } from './engine.js';
+import { createPiano3D } from './piano3d.js';
 
 const LOWER = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM'];
 const UPPER = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI', 'Digit9', 'KeyO', 'Digit0', 'KeyP'];
@@ -22,12 +23,18 @@ export function createPiano(voice, active) {
   const keyFor = (midi) => board.querySelector(`[data-midi="${midi}"]`);
   const log = (type, midi, velocity) => { if (recordedAt !== null) take.push({ type, midi, velocity, at: performance.now() - recordedAt }); };
 
+  const stage3d = document.getElementById('piano3d');
+  const noteBadge = document.getElementById('pianoActiveNote');
+  let p3d = null;
+
   function down(midi, velocity = 0.8) {
     wake();
     sounding.get(midi)?.stop(0.08);
     sounding.set(midi, voice(midi, velocity));
     held.add(midi);
     keyFor(midi)?.classList.add('down');
+    p3d?.setKey(midi, true);
+    if (noteBadge) noteBadge.textContent = noteName(midi);
     log('down', midi, velocity);
   }
 
@@ -39,6 +46,7 @@ export function createPiano(voice, active) {
   function up(midi) {
     held.delete(midi);
     keyFor(midi)?.classList.remove('down');
+    p3d?.setKey(midi, false);
     log('up', midi);
     if (!pedal) release(midi);
   }
@@ -79,6 +87,22 @@ export function createPiano(voice, active) {
     });
     board.replaceChildren(...nodes);
     document.getElementById('range').textContent = `${noteName(base)} – ${noteName(base + octaves * 12)}`;
+    p3d?.rebuild(base, octaves);
+  }
+
+  if (stage3d) {
+    p3d = createPiano3D(stage3d, {
+      onNoteDown: (m, v) => down(m, v),
+      onNoteUp: (m) => up(m),
+      onHover: (label) => { if (noteBadge && !held.size) noteBadge.textContent = label; },
+    });
+    document.querySelectorAll('[data-pcam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        p3d?.setCamera(btn.dataset.pcam);
+        document.querySelectorAll('[data-pcam]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+    window.addEventListener('pagehide', () => p3d?.dispose());
   }
 
   const under = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest('.key');

@@ -3,1231 +3,999 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>MoodWave — Player</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-<meta name="description" content="Six moods. One player. Pick how you feel and let MoodWave do the rest."/>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,400&family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>The Listening Room — MoodWave</title>
+<meta name="description" content="MoodWave's full-screen rotating CD audio player with live music waves and mood-matched playback."/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="mw-global.css">
-<style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden}
-body{background:#04020e;color:#fff;font-family:'Syne',sans-serif}
-*{cursor:none!important}
-
-/* Light cursor for dark background */
-#cx-dot  { background: #fff !important; width:6px !important; height:6px !important; }
-#cx-circle { border-color: rgba(255,255,255,0.45) !important; }
-#cx-h, #cx-v { background: rgba(255,255,255,0.08) !important; }
-#cx-circle.on-cta { border-color: rgba(217,70,239,0.95) !important; box-shadow: 0 0 22px rgba(217,70,239,0.5) !important; }
-#cx-circle.on-nav { border-color: rgba(217,70,239,0.85) !important; }
-
-.mw-header{
-  position:fixed;top:0;left:0;width:100%;height:66px;padding:0 32px;
-  z-index:500;display:flex;align-items:center;justify-content:space-between;
-  background:rgba(4,2,14,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  border-bottom:1px solid rgba(255,255,255,0.06);
-}
-.logo{
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
-  letter-spacing:4px;text-transform:uppercase;color:#fff;text-decoration:none;
-  display:flex;align-items:center;gap:10px;transition:opacity .2s;
-}
-.logo:hover{opacity:.65}
-.logo-sq{
-  width:28px;height:28px;border-radius:6px;
-  background:linear-gradient(135deg,#ffcc33,#d4a017);
-  display:flex;align-items:center;justify-content:center;font-size:13px;
-  box-shadow:0 0 16px rgba(255,204,51,0.4);
-  flex-shrink:0;
-}
-.mw-nav{display:flex;gap:0}
-.mw-nav a{
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;
-  text-transform:uppercase;color:rgba(255,255,255,.35);text-decoration:none;padding:6px 14px;transition:color .2s;
-}
-.mw-nav a:hover{color:rgba(255,255,255,.75)}
-.mw-nav a.active{color:#d946ef}
-
-#page-overlay{
-  position:fixed;inset:0;background:#04020e;z-index:9000;
-  pointer-events:none;transform:translateY(100%);
-}
-#page-overlay.in{animation:ovIn .38s cubic-bezier(.4,0,.2,1) forwards}
-#page-overlay.out{animation:ovOut .5s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes ovIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
-@keyframes ovOut{from{transform:translateY(0)}to{transform:translateY(-100%)}}
-
-.columns{position:fixed;top:66px;left:0;right:0;bottom:52px;display:flex;overflow:hidden}
-
-.col{
-  position:relative;overflow:hidden;
-  flex:0 0 80px;
-  background-color:rgba(255,255,255,.03);
-  border-right:1px solid rgba(255,255,255,.06);
-  transition:flex .55s cubic-bezier(.77,0,.18,1),background-color .45s ease;
-  will-change:flex,background-color;
-  z-index: 1;
-}
-.col:last-child{border-right:none}
-.col.active{flex:1 1 0; z-index: 2;}
-.col:not(.active):hover{flex-basis:108px;background-color:rgba(255,255,255,.06); z-index: 3;}
-
-.col-hit{position:absolute;inset:0;z-index:10}
-.col.active .col-hit{pointer-events:none}
-
-.col-label-wrap{
-  position:absolute;bottom:40px;left:0;right:0;
-  display:flex;justify-content:center;
-  opacity:1;transition:opacity .2s ease .04s;pointer-events:none;
-}
-.col.active .col-label-wrap{opacity:0;transition-delay:0s}
-.col-label{
-  font-family:'Syne',sans-serif;font-weight:700;
-  font-size:9.5px;letter-spacing:3px;text-transform:uppercase;
-  writing-mode:vertical-rl;transform:rotate(180deg);
-  color:rgba(255,255,255,.3);transition:color .25s;
-}
-.col:not(.active):hover .col-label{color:rgba(255,255,255,.65)}
-.col.active[data-dark="0"] .col-label{color:rgba(255,255,255,.45)}
-.col.active[data-dark="0"]:hover .col-label{color:rgba(255,255,255,.7)}
-
-.col-content{
-  position:absolute;inset:0;
-  padding:50px 44px 155px 44px;
-  display:flex;flex-direction:column;
-  opacity:0;transform:translateX(-16px);
-  pointer-events:none;
-  transition:opacity .35s ease,transform .35s ease;
-}
-.col.active .col-content{
-  opacity:1;transform:translateX(0);
-  pointer-events:all;
-  transition-delay:.18s;
-}
-
-.col[data-dark="1"]{
-  --ct:#fff;--cs:rgba(255,255,255,.6);--cm:rgba(255,255,255,.35);
-  --ci:rgba(0,0,0,.25);--cib:rgba(0,0,0,.35);
-  --cbb:rgba(0,0,0,.3);--cbhb:#0a0a0a;--cbhf:#fff;--cd:rgba(0,0,0,.1);
-}
-.col[data-dark="0"]{
-  --ct:#000;--cs:rgba(0,0,0,.6);--cm:rgba(0,0,0,.4);
-  --ci:rgba(255,255,255,.3);--cib:rgba(0,0,0,.15);
-  --cbb:rgba(0,0,0,.1);--cbhb:rgba(0,0,0,.8);--cbhf:#fff;--cd:rgba(0,0,0,.05);
-}
-
-/* ── Number tag ── */
-.c-num{
-  font-family:'DM Mono',monospace;
-  font-size:10px;letter-spacing:2px;
-  color:var(--cm);margin-bottom:22px;flex-shrink:0
-}
-
-.c-icon{
-  width:32px;height:32px;border-radius:50%;
-  background:var(--ci);border:1.5px solid var(--cib);
-  margin-bottom:20px;flex-shrink:0;
-  transform:scale(0);
-  transition:transform .4s cubic-bezier(.34,1.56,.64,1) .32s;
-}
-.col.active .c-icon{transform:scale(1)}
-
-/* ── Mood name heading — consistent across all moods ── */
-.c-name{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:clamp(72px,8vw,110px);
-  line-height:.9;color:var(--ct);
-  margin-bottom:18px;flex-shrink:0;overflow:hidden;
-}
-.c-name-inner{
-  display:block;transform:translateY(105%);
-  transition:transform .5s cubic-bezier(.16,1,.3,1) .3s, text-shadow .1s ease;
-}
-.col.active .c-name-inner{transform:translateY(0)}
-
-/* ── Mood description ── */
-.c-desc{
-  font-family:'Cormorant Garamond',serif;font-style:italic;
-  font-size:17px;          /* was 22px — reduced */
-  line-height:1.55;color:var(--cs);
-  max-width:400px;margin-bottom:0;flex-shrink:0;
-  opacity:0;transform:translateY(8px);
-  transition:opacity .35s ease .42s,transform .35s ease .42s;
-  text-shadow:0 2px 4px rgba(0,0,0,0.1);
-}
-.col.active .c-desc{opacity:1;transform:translateY(0)}
-
-/* ── Track info ── */
-.c-track{margin-bottom:20px}
-.c-track-title{
-  font-family:'Syne',sans-serif;
-  font-size:20px;           /* was 32px — way too large */
-  font-weight:700;
-  letter-spacing:-0.3px;
-  color:var(--ct);          /* uses mood text color, not hardcoded #fff */
-  margin-bottom:6px;
-  text-shadow:0 2px 6px rgba(0,0,0,0.15);
-}
-.c-track-artist{
-  font-family:'DM Mono',monospace;
-  font-size:10px;           /* was 16px — reduced */
-  text-transform:uppercase;
-  letter-spacing:2px;
-  color:var(--cs);          /* uses mood secondary color */
-  font-weight:500;
-}
-
-.progress-bar{
-  position:absolute;bottom:0;left:0;height:8px;
-  background:var(--mood-color,#ffcc33);width:0%;transition:width .6s ease,background .35s ease;
-  box-shadow:0 0 15px var(--mood-glow,rgba(255,204,51,0.5));
-}
-.col.active .progress-bar{opacity:.38}
-
-.col.player{
-  --ct:#fff;--cs:rgba(255,255,255,.42);--cm:rgba(255,255,255,.28);
-  --cbb:rgba(255,255,255,.25);--cbhb:rgba(255,255,255,.92);--cbhf:#111;--cd:rgba(255,255,255,.08);
-}
-
-.yt-zone{display:flex;flex-direction:column;gap:0;margin-bottom:20px;flex-shrink:0}
-.yt-label{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:10px}
-.yt-row{display:flex;gap:0}
-.yt-input{
-  flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
-  border-right:none;padding:11px 16px;
-  font-family:'DM Mono',monospace;font-size:10px;color:#fff;
-  outline:none;transition:border-color .2s,background .2s;cursor:text!important;
-}
-.yt-input::placeholder{color:rgba(255,255,255,.25)}
-.yt-input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
-.yt-play-btn{
-  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);
-  padding:11px 20px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;
-  text-transform:uppercase;color:#fff;white-space:nowrap;
-  transition:background .2s,transform .12s;
-}
-.yt-play-btn:hover{background:rgba(255,255,255,.25)}
-.yt-play-btn:active{transform:scale(.97)}
-
-.yt-embed{
-  flex:1;min-height:0;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;
-  border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.25);
-  position:relative;overflow:hidden;transition:border-color .3s;
-}
-.yt-embed.empty::after{
-  content:'Paste a YouTube link above to play';
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
-  color:rgba(255,255,255,.2);text-align:center;padding:20px;
-}
-.yt-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
-
-.yt-history{margin-top:10px;flex-shrink:0;max-height:88px;overflow-y:auto}
-.yt-history-item{
-  font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:1px;
-  color:rgba(255,255,255,.35);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s;
-}
-.yt-history-item:hover{color:rgba(255,255,255,.7)}
-
-/* ── Play button — color now driven by JS via CSS var ── */
-.play-wrap{
-  position:fixed;
-  z-index:200;
-  display:flex;align-items:center;gap:22px;
-  top:0;left:0;
-  opacity:1;
-  transition:left .55s cubic-bezier(.77,0,.18,1),top .55s cubic-bezier(.77,0,.18,1),opacity .25s;
-  will-change:left,top;
-}
-body.player-active .play-wrap{opacity:0;pointer-events:none}
-
-.play-ring{
-  width:112px;height:112px;border-radius:50%;   /* slightly smaller — was 126px */
-  background:var(--mood-color,#ffcc33);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 0 25px var(--mood-glow,rgba(255,204,51,0.3));
-  transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .35s ease,box-shadow .35s ease;
-  position:relative;overflow:hidden;
-}
-.play-ring:hover{
-  transform:scale(1.08);
-  filter:brightness(1.1);
-  box-shadow:0 0 45px var(--mood-glow,rgba(255,204,51,0.6));
-}
-.play-ring:active{transform:scale(.96)!important}
-
-.play-tri{
-  width:0;height:0;
-  border:14px solid transparent;
-  border-left:24px solid #fff;
-  margin-left:6px;position:absolute;
-  transition:opacity .2s ease,transform .2s ease;
-}
-.play-tri.hide{opacity:0;transform:scale(.4) rotate(-30deg)}
-
-.pause-bars{
-  display:flex;gap:7px;position:absolute;
-  transition:opacity .2s ease,transform .2s ease;
-}
-.pause-bars.hide{opacity:0;transform:scale(.4)}
-.pause-bars span{
-  display:block;width:5px;height:20px;
-  background:#fff;border-radius:2px;
-}
-
-@keyframes ripple-anim{
-  0%{transform:translate(-50%,-50%) scale(0);opacity:.35}
-  100%{transform:translate(-50%,-50%) scale(4);opacity:0}
-}
-.ripple{
-  position:absolute;width:60px;height:60px;border-radius:50%;
-  background:rgba(255,255,255,.22);pointer-events:none;
-  animation:ripple-anim .55s ease-out forwards;
-}
-
-.skip{
-  width:38px;height:38px;border-radius:50%;
-  border:1px solid var(--skip-border,rgba(255,255,255,.2));background:transparent;
-  display:flex;align-items:center;justify-content:center;
-  font-size:20px;color:var(--skip-color,rgba(255,255,255,.5));
-  transition:border-color .2s,color .2s,transform .15s,background .2s;
-}
-.skip:hover{border-color:var(--skip-hover-border,rgba(255,255,255,.5));color:var(--skip-hover-color,#fff);background:var(--skip-hover-bg,rgba(255,255,255,.08));transform:scale(1.1)}
-.skip:active{transform:scale(.9)}
-
-.footer{
-  position:fixed;bottom:0;left:0;right:0;height:52px;
-  background:rgba(4,2,14,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:1px solid rgba(255,255,255,.06);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 32px;z-index:400;
-}
-.f-brand{font-family:'DM Mono',monospace;font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.2)}
-.f-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15);transition:background .3s,transform .3s;flex-shrink:0}
-.f-dot.on{background:#22c55e;animation:fp 1.5s ease infinite}
-@keyframes fp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.72)}}
-
-.f-tabs{display:flex;gap:16px}
-.f-tab{
-  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
-  color:rgba(255,255,255,.3);background:none;border:none;padding:4px 0;
-  position:relative;transition:color .2s,transform .15s;cursor:pointer;
-}
-.f-tab::after{
-  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;
-  background:#d946ef;transform:scaleX(0);transform-origin:left;
-  transition:transform .22s ease;
-}
-.f-tab:hover{color:rgba(255,255,255,.65)}
-.f-tab.on{color:rgba(255,255,255,.85)}
-.f-tab.on::after{transform:scaleX(1)}
-.f-tab:active{transform:scale(.95)}
-
-@keyframes colEntryActive{from{opacity:0}to{opacity:1}}
-@keyframes colEntryInactive{from{opacity:0}to{opacity:1}}
-.boot-active{animation:colEntryActive .5s ease both}
-.boot-inactive{animation:colEntryInactive .6s ease both}
-
-@keyframes shake{
-  0%,100%{transform:translateX(0)}
-  20%{transform:translateX(-5px)}
-  40%{transform:translateX(5px)}
-  60%{transform:translateX(-4px)}
-  80%{transform:translateX(4px)}
-}
-
-@media(max-width:860px){
-  .col:not(.active){flex-basis:48px}
-  .col-label{font-size:7.5px;letter-spacing:2px}
-  .mw-header{padding:0 18px}.mw-nav{gap:14px}
-  .play-wrap .skip{display:none}
-  .col-content{padding:36px 20px 150px 20px}
-}
-
-#liquid-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: #04020e;
-  filter: blur(50px) contrast(20);
-  opacity: 0.8;
-}
-
-/* ── Mood Assistant Toast ── */
-.mood-toast {
-  position: fixed;
-  bottom: 80px;
-  right: 32px;
-  width: 320px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  padding: 24px;
-  z-index: 1000;
-  transform: translateX(130%);
-  transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-  box-shadow: 0 10px 50px rgba(0,0,0,0.5);
-}
-.mood-toast.show { transform: translateX(0); }
-.mt-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.mt-icon {
-  width: 24px;
-  height: 24px;
-  background: #d946ef;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-}
-.mt-title {
-  font-family: 'Syne', sans-serif;
-  font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #fff;
-}
-.mt-msg {
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-size: 17px;
-  color: rgba(255,255,255,0.7);
-  line-height: 1.45;
-  margin-bottom: 20px;
-}
-.mt-btns {
-  display: flex;
-  gap: 12px;
-}
-.mt-btn {
-  flex: 1;
-  padding: 10px;
-  border-radius: 10px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.mt-btn-yes { background: #fff; color: #000; font-weight: 700; }
-.mt-btn-no { background: rgba(255,255,255,0.1); color: #fff; }
-.mt-btn-yes:hover { background: #d946ef; color: #fff; box-shadow: 0 0 15px rgba(217,70,239,0.4); }
-.mt-btn-no:hover { background: rgba(255,255,255,0.2); }
-
-/* ── Sonic Time Travel UI ── */
-.era-wrap {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  background: rgba(255,255,255,0.05);
-  padding: 4px;
-  border-radius: 99px;
-  border: 1px solid rgba(255,255,255,0.1);
-}
-.era-btn, .mode-8d-btn {
-  font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
-  background: none;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 99px;
-  transition: all 0.25s;
-  cursor: pointer;
-}
-.era-btn:hover, .mode-8d-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
-.era-btn.active, .mode-8d-btn.active {
-  color: #000;
-  background: #fff;
-  box-shadow: 0 0 15px rgba(255,255,255,0.3);
-}
-
-/* Era Visual Overlays */
-body.era-1920 { filter: sepia(0.6) contrast(1.1) brightness(0.9); }
-body.era-1980 { filter: hue-rotate(-10deg) saturate(1.2) contrast(1.1); }
-body.era-2077 { filter: hue-rotate(180deg) brightness(1.1) contrast(1.2); }
-body.era-1920::after {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 10000;
-  background: url('https://www.transparenttextures.com/patterns/stardust.png');
-  opacity: 0.15; mix-blend-mode: overlay;
-}
-</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#04020e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MoodWave">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090d">
+<script type="importmap">
+  { "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  :root {
+    --p-bg1: #1a1236;
+    --p-bg2: #07060d;
+  }
+  body[data-mood="Happy"]     { --p-bg1: #3b2406; --p-bg2: #0f0902; --mw-accent: #f59e0b; --mw-accent-2: #fb7185; }
+  body[data-mood="Chill"]     { --p-bg1: #072a3b; --p-bg2: #020b10; --mw-accent: #38bdf8; --mw-accent-2: #2dd4bf; }
+  body[data-mood="Sad"]       { --p-bg1: #151c3d; --p-bg2: #050711; --mw-accent: #7c8ee6; --mw-accent-2: #6366f1; }
+  body[data-mood="Energetic"] { --p-bg1: #3b0e19; --p-bg2: #0e0306; --mw-accent: #f43f5e; --mw-accent-2: #f97316; }
+  body[data-mood="Focus"]     { --p-bg1: #092b2b; --p-bg2: #040b0d; --mw-accent: #2dd4bf; --mw-accent-2: #4f7cff; }
+  body[data-mood="Night"]     { --p-bg1: #1a1236; --p-bg2: #07060d; --mw-accent: #8b6cff; --mw-accent-2: #4f7cff; }
+
+  html, body {
+    min-height: 100svh;
+    width: 100%;
+    overflow-x: clip;
+    background: var(--p-bg2);
+    color: #f4f2ee;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .player-stage {
+    position: relative;
+    min-height: 100dvh;
+    --disc: min(68vw, clamp(154px, 39svh, 380px));
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(84px, 11svh, 112px) clamp(12px, 4vw, 48px) max(18px, 3svh, env(safe-area-inset-bottom));
+    overflow: hidden;
+    background:
+      radial-gradient(65% 60% at 50% 46%, color-mix(in srgb, var(--mw-accent) 32%, transparent), transparent 72%),
+      radial-gradient(50% 48% at 20% 18%, color-mix(in srgb, var(--mw-accent-2) 20%, transparent), transparent 74%),
+      radial-gradient(80% 80% at 50% 50%, var(--p-bg1) 0%, var(--p-bg2) 100%);
+    transition: background .6s ease;
+  }
+
+  .cd-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(52% 48% at 50% 46%, color-mix(in srgb, var(--mw-accent) 42%, transparent), transparent 72%);
+    opacity: 0.22;
+    transition: opacity .16s linear;
+  }
+  #artWave {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    width: 100vw;
+    height: clamp(190px, 34vh, 300px);
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Top: Music Name */
+  .np-head {
+    position: relative;
+    z-index: 4;
+    text-align: center;
+    max-width: 720px;
+    width: 100%;
+  }
+  .deck-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--mw-accent);
+    margin-bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(244,242,238,.35); transition: background .25s; }
+  .is-playing .status-dot { background: var(--mw-accent); box-shadow: 0 0 10px var(--mw-accent); }
+  .np-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: #f4f2ee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .np-artist {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(244, 242, 238, 0.68);
+    margin-top: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Center: Big Holographic Rotating CD */
+  .art-frame {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+    min-height: calc(var(--disc) + 46px);
+  }
+  .cd-floor-shadow {
+    position: absolute;
+    top: calc(50% + var(--disc) / 2 + 6px);
+    width: calc(var(--disc) * .76);
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.2) 52%, transparent 76%);
+    filter: blur(8px);
+    pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .art-frame.playing .cd-floor-shadow { opacity: 0.9; transform: scale(1.05); }
+  .cd-aura {
+    position: absolute;
+    width: clamp(270px, 44vmin, 420px);
+    height: clamp(270px, 44vmin, 420px);
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--mw-accent) 26%, transparent);
+    box-shadow: 0 0 90px color-mix(in srgb, var(--mw-accent) 22%, transparent);
+    pointer-events: none;
+  }
+  .cd-stack {
+    position: relative;
+    width: var(--disc);
+    height: var(--disc);
+    box-shadow: 0 12px 22px #0005, 0 2px 2px #0009;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  .cd-stack:focus-visible { outline: 2px solid color-mix(in srgb, var(--mw-accent) 85%, #e8f4ff); outline-offset: 10px; }
+  .cd-webgl {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cd-stack.has-webgl .player-cd { display: none; }
+  .player-cd {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    background:
+      conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--mw-accent) 72%, #1d1d2b) 0deg,
+        rgba(255, 255, 255, 0.44) 24deg,
+        rgba(56, 189, 248, 0.42) 48deg,
+        color-mix(in srgb, var(--mw-accent-2) 66%, #141422) 86deg,
+        rgba(244, 162, 97, 0.36) 118deg,
+        rgba(255, 255, 255, 0.48) 144deg,
+        rgba(192, 132, 252, 0.48) 174deg,
+        color-mix(in srgb, var(--mw-accent) 60%, #10101a) 210deg,
+        rgba(255, 255, 255, 0.4) 244deg,
+        rgba(45, 212, 191, 0.38) 274deg,
+        color-mix(in srgb, var(--mw-accent-2) 70%, #161626) 314deg,
+        rgba(251, 113, 133, 0.32) 338deg,
+        color-mix(in srgb, var(--mw-accent) 72%, #1d1d2b) 360deg
+      );
+    box-shadow:
+      0 38px 100px rgba(0, 0, 0, 0.68),
+      0 0 100px color-mix(in srgb, var(--mw-accent) 30%, transparent),
+      0 0 0 5px rgba(255, 255, 255, 0.04),
+      inset 0 0 38px rgba(255, 255, 255, 0.16);
+    animation: spinPlayerCd 8.5s linear infinite;
+    animation-play-state: paused;
+    pointer-events: none;
+  }
+  .art-frame.playing .player-cd { animation-play-state: running; }
+  .player-cd::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle at center, rgba(255,255,255,0.038) 0 1px, transparent 1px 2.4px),
+      radial-gradient(circle at center, transparent 0 30%, rgba(255,255,255,0.08) 31%, transparent 33%, rgba(0,0,0,0.18) 92%, rgba(255,255,255,0.38) 100%);
+    pointer-events: none;
+  }
+  .player-cd::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 30deg, transparent 0 26deg, rgba(255,255,255,0.32) 44deg, transparent 62deg 204deg, rgba(255,255,255,0.26) 224deg, transparent 246deg 360deg);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  /* Integrated optical-glass hub matching Vibe Check */
+  .player-cd-hub {
+    position: relative;
+    z-index: 2;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 42%, rgba(255,255,255,0.02) 72%, rgba(16,18,28,0.16) 100%);
+    backdrop-filter: blur(8px) saturate(1.25);
+    -webkit-backdrop-filter: blur(8px) saturate(1.25);
+    border: 1px solid rgba(255,255,255,0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 4px rgba(255,255,255,0.06),
+      inset 0 1px 2px rgba(255,255,255,0.52),
+      inset 0 -2px 10px color-mix(in srgb, var(--mw-accent) 18%, transparent),
+      0 0 22px color-mix(in srgb, var(--mw-accent) 22%, transparent);
+    transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .player-cd-hub::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .player-cd-core {
+    position: relative;
+    width: 56%;
+    height: 56%;
+    min-width: 46px;
+    min-height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.22) 0%, rgba(235,244,255,0.06) 52%, rgba(8,10,18,0.18) 100%);
+    backdrop-filter: blur(10px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    border: 1px solid rgba(240,248,255,0.52);
+    color: rgba(245,250,255,0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,0.62),
+      inset 0 -1px 6px rgba(10,14,28,0.24),
+      0 4px 18px rgba(0,0,0,0.22),
+      0 0 18px color-mix(in srgb, var(--mw-accent) 26%, transparent);
+    transition: border-color .25s ease, box-shadow .25s ease, transform .2s ease, background .25s ease;
+  }
+  .player-cd-core svg {
+    width: 40%;
+    height: 40%;
+    display: block;
+    filter: drop-shadow(0 1px 6px rgba(8,12,24,0.48)) drop-shadow(0 0 8px rgba(200,228,255,0.38));
+  }
+  .cd-stack:hover .player-cd-core,
+  .cd-stack:focus-visible .player-cd-core {
+    background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.34) 0%, color-mix(in srgb, var(--mw-accent) 22%, rgba(235,244,255,0.1)) 58%, rgba(10,12,22,0.16) 100%);
+    border-color: color-mix(in srgb, var(--mw-accent) 72%, #f4f9ff);
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,0.78),
+      0 6px 22px rgba(0,0,0,0.28),
+      0 0 28px color-mix(in srgb, var(--mw-accent) 52%, transparent);
+    transform: scale(1.06);
+  }
+  .cd-stack:active .player-cd-core { transform: scale(0.95); }
+  @keyframes spinPlayerCd { to { transform: rotate(360deg); } }
+
+  /* Bottom: Play / Pause & Compact Controls */
+  .controls-dock {
+    position: relative;
+    z-index: 4;
+    width: min(100%, 560px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .seek-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .seek-wrap input[type=range] { width: 100%; height: 24px; accent-color: var(--mw-accent); cursor: pointer; background: transparent; }
+  .time-row { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.62); }
+
+  .transport { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 18px); }
+  .ctrl-btn {
+    min-width: 42px; min-height: 42px; padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(244, 242, 238, 0.04);
+    border: 1px solid rgba(244, 242, 238, 0.14);
+    color: #f4f2ee;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .ctrl-btn:hover { border-color: rgba(244,242,238,.38); background: rgba(244,242,238,.1); }
+  .ctrl-btn[aria-pressed="true"] { border-color: var(--mw-accent); color: var(--mw-accent); }
+  .play-main {
+    min-width: 66px; min-height: 66px; border-radius: 50%;
+    background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.46);
+    color: #fff; font-size: 20px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.45), 0 0 32px color-mix(in srgb, var(--mw-accent) 44%, transparent);
+    transition: transform .18s, background .22s, color .22s, border-color .22s;
+  }
+  .play-main:hover {
+    background: var(--mw-accent);
+    border-color: var(--mw-accent);
+    color: #09090d;
+    transform: scale(1.06);
+  }
+
+  .dock-util {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 6px;
+  }
+  .vol-box { display: flex; align-items: center; gap: 6px; }
+  .vol-box input[type=range] { width: 78px; height: 24px; accent-color: var(--mw-accent); cursor: pointer; background: transparent; }
+  .util-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .file-pill, .util-btn {
+    min-height: 32px; padding: 0 11px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    border: 1px solid rgba(244,242,238,.16); background: rgba(9,9,13,.45);
+    color: rgba(244,242,238,.82);
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .file-pill:hover, .util-btn:hover { border-color: var(--mw-accent); color: #fff; }
+  .deck-msg { text-align: center; font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.6); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Slide-over Queue Drawer */
+  .queue-backdrop {
+    position: fixed; inset: 0; z-index: 600;
+    background: rgba(0,0,0,0.52); backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .queue-backdrop.open { opacity: 1; pointer-events: auto; }
+  .queue-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 610;
+    width: min(100vw, 380px);
+    background: rgba(11,10,18,0.96); backdrop-filter: blur(22px);
+    border-left: 1px solid rgba(244,242,238,0.1);
+    padding: 24px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .queue-drawer.open { transform: translateX(0); }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(244,242,238,0.1); padding-bottom: 12px; }
+  .queue-head h2 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .queue-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; padding-right: 4px; }
+  .q-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 10px 12px; background: transparent; border: 1px solid transparent; color: #f4f2ee; cursor: pointer;
+    border-radius: 6px; transition: background .18s, border-color .18s;
+  }
+  .q-item:hover { background: rgba(244,242,238,.05); border-color: rgba(244,242,238,.12); }
+  .q-item.active { background: color-mix(in srgb, var(--mw-accent) 14%, transparent); border-color: var(--mw-accent); }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.52); min-width: 22px; }
+  .q-meta { min-width: 0; flex: 1; }
+  .q-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-artist { font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-eq { display: none; align-items: flex-end; gap: 2px; height: 14px; flex-shrink: 0; }
+  .q-item.active.is-live .q-eq { display: flex; }
+  .q-eq span { display: block; width: 2px; background: var(--mw-accent); border-radius: 1px; height: 4px; animation: qEq .56s ease-in-out infinite alternate; }
+  .q-eq span:nth-child(2) { animation-delay: .14s; animation-duration: .46s; }
+  .q-eq span:nth-child(3) { animation-delay: .26s; animation-duration: .66s; }
+  @keyframes qEq { from { height: 4px; } to { height: 14px; } }
+  .q-empty { padding: 24px 8px; font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(244,242,238,.58); line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .player-cd, .q-eq span { animation: none !important; }
+  }
+  .cd-stack::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    mask-image: radial-gradient(circle, transparent 23%, black 24%);
+    background: conic-gradient(from -55deg, transparent, #fff9 12deg, #fff2 18deg, transparent 36deg, #10162955 95deg, transparent 160deg, #fff6 193deg, transparent 210deg, #07091655 280deg, transparent);
+    box-shadow: inset 1px 2px 2px #fffd, inset -2px -3px 3px #141522aa, inset 0 0 0 5px #fff3;
+  }
+  .player-cd { background-color: #9093a1; background-blend-mode: soft-light; }
+  .controls-dock input[type=range] {
+    appearance: none;
+    height: 36px;
+    background: linear-gradient(to right, var(--mw-accent) var(--fill,0%), #ffffff38 0) center / 100% 4px no-repeat;
+  }
+  .controls-dock input::-webkit-slider-thumb {
+    appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: linear-gradient(#fff,#dedce4); box-shadow: 0 2px 5px #0009, 0 0 0 3px #ffffff18;
+  }
+  .controls-dock input::-moz-range-thumb { background: white; border: none; }
+  .ctrl-btn, .file-pill, .util-btn {
+    min-height: 44px; min-width: 44px;
+    background-image: linear-gradient(#ffffff10,transparent);
+    box-shadow: inset 0 1px #ffffff18, 0 3px 8px #0002;
+  }
+  .ctrl-btn { font-size: 16px; padding: 0; }
+  .util-btn[aria-pressed=true], .util-btn[aria-expanded=true] { border-color: var(--mw-accent); color: white; }
+  .time-row { margin-top: -6px; color: #ffffffcb; }
+  @media (max-width: 560px) {
+    .dock-util { justify-content: center; gap: 2px; padding-top: 0; }
+    .vol-box, .util-right { width: 100%; justify-content: center; }
+    .vol-box input[type=range] { flex: 1; height: 44px; }
+    .util-right :is(.file-pill,.util-btn) { padding-inline: clamp(4px, 1.8vw, 10px); flex: 1 0 auto; }
+    .cd-aura { width: var(--disc); height: var(--disc); }
+    .deck-eyebrow { letter-spacing: .1em; }
+  }
+  @media (max-height: 700px) {
+    .player-stage { --disc: clamp(142px, 100svh - 460px, 224px); }
+    .controls-dock { gap: 4px; }
+    .cd-aura { width: var(--disc); height: var(--disc); }
+  }
+  @media (max-width: 365px) {
+    .util-right { gap: 3px; }
+    .util-right :is(.file-pill,.util-btn) { padding-inline: 3px; letter-spacing: 0; justify-content: center; }
+    .deck-eyebrow { font-size: 10px; }
+  }
+  @media (min-width: 730px) and (max-height: 510px) {
+    .player-stage {
+      display: grid;
+      grid-template-columns: 32% 66%;
+      grid-template-rows: auto 1fr;
+      padding: 74px 2vw 12px;
+      --disc: min(26vw, 49svh);
+    }
+    .art-frame { grid-area: 1 / 1 / 3 / 2; }
+    .controls-dock, .np-head { justify-self: center; }
+    .dock-util { justify-content: center; gap: 4px; }
+    .vol-box input[type=range] { width: 52px; }
+    .util-right :is(.file-pill,.util-btn) { padding-inline: 7px; }
+  }
+</style>
 </head>
-<body>
-
-<canvas id="liquid-bg"></canvas>
-<div id="page-overlay"></div>
-
-<!-- Mood Assistant Toast -->
-<div class="mood-toast" id="moodAssistant">
-  <div class="mt-head">
-    <div class="mt-icon">✨</div>
-    <span class="mt-title">Vibe Check</span>
-  </div>
-  <div class="mt-msg" id="assistantMsg"></div>
-  <div class="mt-btns">
-    <button class="mt-btn mt-btn-yes" id="assistantYes">Switch Vibe</button>
-    <button class="mt-btn mt-btn-no" id="assistantNo">Stay</button>
-  </div>
-</div>
-
+<body data-mood="Night">
 <header class="mw-header">
-  <a href="index.html" class="logo"><div class="logo-sq">🎵</div>MoodWave</a>
+  <a href="mood.html" class="logo"><img class="mw-mark" src="brand-mark.svg" alt="" width="28" height="28"><span class="mw-wordmark">Mood<em>Wave</em></span></a>
   <nav class="mw-nav">
-    <a href="index.html">Home</a>
     <a href="mood.html">Vibe Check</a>
     <a href="player.html" class="active">Player</a>
-    <a href="discover.html">Discover</a>
-    <a href="live.html">Live Stage</a>
-    <a href="about.html">About</a>
     <a href="visualizer.html">Visualizer</a>
-    <a href="studio.html">Play</a>
+    <a href="studio.html">MoodBeats</a>
   </nav>
 </header>
 
-<div class="columns" id="cols"></div>
+<main class="player-stage" id="deckRoot">
+  <div class="cd-ambient" id="cdAmbient" aria-hidden="true"></div>
+  <canvas id="artWave" aria-hidden="true"></canvas>
 
-<div class="play-wrap" id="playWrap">
-  <button class="skip" id="skipPrev" title="Previous">&#8249;</button>
-  <div class="play-ring" id="playRing">
-    <div class="play-tri" id="playTri"></div>
-    <div class="pause-bars hide" id="pauseBars"><span></span><span></span></div>
+  <!-- TOP: Music Name & Mood -->
+  <section class="np-head" aria-label="Now playing">
+    <div class="deck-eyebrow">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="deckMoodLabel">The Listening Room · Night</span>
+      <span>·</span>
+      <span id="deckBadge">Standby</span>
+    </div>
+    <h1 class="np-title" id="npTitle">Select a track</h1>
+    <div class="np-artist" id="npArtist">Open Library to choose music</div>
+  </section>
+
+  <!-- MIDDLE: Big Holographic Rotating CD over Music Wave -->
+  <section class="art-frame" id="artFrame" aria-label="Rotating CD">
+    <div class="cd-aura" aria-hidden="true"></div>
+    <div class="cd-floor-shadow" aria-hidden="true"></div>
+    <button type="button" class="cd-stack" id="cdToggle" aria-label="Play or pause CD">
+      <span class="player-cd" aria-hidden="true"></span>
+      <span class="cd-webgl" id="playerCdWebgl" aria-hidden="true"></span>
+      <span class="player-cd-hub" aria-hidden="true">
+        <span class="player-cd-core">
+          <svg id="cdIconPlay" viewBox="0 0 24 24" fill="currentColor" style="margin-left:6%" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+          <svg id="cdIconPause" viewBox="0 0 24 24" fill="currentColor" style="display:none" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.4"/><rect x="14" y="4.5" width="4" height="15" rx="1.4"/></svg>
+        </span>
+      </span>
+    </button>
+  </section>
+
+  <!-- BOTTOM: Seek, Play/Pause, Queue & Utility Controls -->
+  <section class="controls-dock" aria-label="Playback controls">
+    <div class="seek-wrap">
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.01" disabled aria-label="Seek position">
+      <div class="time-row">
+        <span id="timeElapsed">0:00</span>
+        <span id="timeDuration">0:00</span>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button type="button" class="ctrl-btn" id="shuffleBtn" aria-label="Shuffle" aria-pressed="false">⇄</button>
+      <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Previous track">‹</button>
+      <button type="button" class="play-main" id="mainPlayBtn" aria-label="Play or pause" aria-pressed="false">▶</button>
+      <button type="button" class="ctrl-btn" id="nextBtn" aria-label="Next track">›</button>
+      <button type="button" class="ctrl-btn" id="repeatBtn" aria-label="Repeat track" aria-pressed="false">↻</button>
+    </div>
+
+    <div class="dock-util">
+      <div class="vol-box">
+        <button type="button" class="util-btn" id="muteBtn" aria-label="Mute" aria-pressed="false">Vol</button>
+        <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.75" aria-label="Volume">
+      </div>
+      <div class="util-right">
+        <button type="button" class="util-btn" id="favBtn" aria-label="Save to favourites" aria-pressed="false">♡ Save</button>
+        <button class="util-btn" id="openPersonal" aria-haspopup="dialog">Library</button>
+        <button type="button" class="util-btn" id="queueToggle" aria-expanded="false" aria-controls="queueDrawer">Queue</button>
+        <a class="util-btn" id="openVizLink" href="visualizer.html?mood=Night">Viz</a>
+        <a class="util-btn" href="mood.html">Moods</a>
+      </div>
+    </div>
+    <div class="deck-msg" id="deckMsg" role="status"></div>
+  </section>
+</main>
+
+<!-- Slide-over Queue Drawer -->
+<div class="queue-backdrop" id="queueBackdrop"></div>
+<aside class="queue-drawer" id="queueDrawer" aria-label="Up next queue" inert>
+  <div class="queue-head">
+    <h2>Up Next · <span id="queueCount">0</span></h2>
+    <button type="button" class="util-btn" id="queueClose" aria-label="Close queue">Close</button>
   </div>
-  <button class="skip" id="skipNext" title="Next">&#8250;</button>
-</div>
-
-<div class="footer">
-  <div class="era-wrap" id="eraSelector">
-    <button class="era-btn active" data-era="modern">Modern</button>
-    <button class="era-btn" data-era="1980">1980s</button>
-    <button class="era-btn" data-era="1920">1920s</button>
-    <button class="era-btn" data-era="2077">2077</button>
+  <div class="queue-list" id="queueList">
+    <div class="q-empty">Loading tracks…</div>
   </div>
-  <button class="mode-8d-btn" id="btn-8d" style="margin-left:12px; border:1px solid rgba(255,255,255,0.2); position:relative; z-index:10;">8D MODE</button>
-  <div class="f-dot" id="fDot"></div>
-  <div class="f-tabs" id="fTabs"></div>
-</div>
+</aside>
 
-<audio id="audio"></audio>
-<script src="songs.js"></script>
+<dialog id="personal" aria-labelledby="personalTitle">
+  <header><h2 id="personalTitle">Your library</h2><button id="closePersonal">Close</button></header>
+  <nav aria-label="Personal library"><button data-view="Songs">Songs</button><button data-view="Favorites">Favorites</button><button data-view="Playlists">Playlists</button></nav>
+  <p id="personalStatus" role="status"></p>
+  <input type="search" id="librarySearch" placeholder="Find a song or artist" aria-label="Find a song or artist" hidden>
+  <section id="personalBody"></section>
+  <input type="file" multiple accept="audio/*" id="localFile" hidden>
+  <input type="file" multiple webkitdirectory id="localFolder" hidden>
+</dialog>
+<link rel="stylesheet" href="personal.css">
+<audio id="audioEl" preload="none"></audio>
+
 <script src="mw-util.js"></script>
+<script src="mw-synth.js"></script>
 <script>
-const MOODS=[
-  {id:'happy',    label:'Happy',    num:'01',bg:'#FFCC33',dark:0,desc:'Feel-good anthems to lift your spirit sky high.',   api:'Happy',    ringColor:'#FEF08A',ringGlow:'rgba(254,240,138,0.45)'},
-  {id:'chill',    label:'Chill',    num:'02',bg:'#00D2FF',dark:0,desc:'Slow down, breathe, and drift into the zone.',      api:'Chill',    ringColor:'#80E5FF',ringGlow:'rgba(128,229,255,0.4)'},
-  {id:'sad',      label:'Sad',      num:'03',bg:'#A855F7',dark:1,desc:'Tender melodies for tender moments.',               api:'Sad',    ringColor:'#D8B4FE',ringGlow:'rgba(216,180,254,0.4)'},
-  {id:'energetic',label:'Energetic',num:'04',bg:'#EF4444',dark:1,desc:'Fuel your fire and push your limits.',             api:'Energetic',ringColor:'#991B1B',ringGlow:'rgba(153,27,27,0.45)'},
-  {id:'night',    label:'Night',    num:'05',bg:'#0F172A',dark:1,desc:'Late-night moods and ambient dreamscapes.',        api:'Night',    ringColor:'#334155',ringGlow:'rgba(51,65,85,0.4)'},
-  {id:'focus',    label:'Focus',    num:'06',bg:'#3B82F6',dark:1,desc:'Deep concentration and flow state music.',         api:'Focus',    ringColor:'#93C5FD',ringGlow:'rgba(147,197,253,0.4)'},
-];
-const PLAYER_IDX=MOODS.length;
+(() => {
+  const audio = document.getElementById('audioEl');
+  const deckRoot = document.getElementById('deckRoot');
+  const artFrame = document.getElementById('artFrame');
+  const deckBadge = document.getElementById('deckBadge');
+  const deckMoodLabel = document.getElementById('deckMoodLabel');
+  const npTitle = document.getElementById('npTitle');
+  const npArtist = document.getElementById('npArtist');
+  const seekBar = document.getElementById('seekBar');
+  const timeElapsed = document.getElementById('timeElapsed');
+  const timeDuration = document.getElementById('timeDuration');
+  const mainPlayBtn = document.getElementById('mainPlayBtn');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const repeatBtn = document.getElementById('repeatBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const volSlider = document.getElementById('volSlider');
+  const favBtn = document.getElementById('favBtn');
+  const deckMsg = document.getElementById('deckMsg');
+  const queueList = document.getElementById('queueList');
+  const queueCount = document.getElementById('queueCount');
+  const queueDrawer = document.getElementById('queueDrawer');
+  const queueBackdrop = document.getElementById('queueBackdrop');
+  const queueToggle = document.getElementById('queueToggle');
+  const wave = document.getElementById('artWave');
+  const waveCtx = wave.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const colsWrap=document.getElementById('cols');
-const fTabs=document.getElementById('fTabs');
-const audio=document.getElementById('audio');
-const playWrap=document.getElementById('playWrap');
-const playRing=document.getElementById('playRing');
-const playTri=document.getElementById('playTri');
-const pauseBars=document.getElementById('pauseBars');
-const fDot=document.getElementById('fDot');
+  const VALID_MOODS = ['Happy', 'Chill', 'Sad', 'Energetic', 'Focus', 'Night'];
+  const urlMood = new URLSearchParams(location.search).get('mood');
+  let currentMood = VALID_MOODS.find((m) => m.toLowerCase() === String(urlMood || '').toLowerCase()) || 'Night';
 
-/* Update play ring + progress bar + skip buttons to match active mood */
-function updateRingColor(idx){
-  if(idx<0||idx>=MOODS.length){
-    playRing.style.removeProperty('--mood-color');
-    playRing.style.removeProperty('--mood-glow');
-    return;
+  let allSongs = [];
+  let queue = [];
+  let currentIdx = -1;
+  let isShuffle = false;
+  let isRepeat = false;
+  let userInitiated = false;
+  let toneOn = false;
+  let objectUrl = null;
+  let audioCtx = null;
+  let mediaSource = null;
+  let analyser = null;
+  let bins = null;
+  let raf = 0;
+
+  const fmt = (s) => (!Number.isFinite(s) || s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
+
+  function setQueueOpen(open) {
+    if (open === queueDrawer.classList.contains('open')) return;
+    queueDrawer.inert = !open;
+    queueDrawer.classList.toggle('open', open);
+    queueBackdrop.classList.toggle('open', open);
+    queueToggle.setAttribute('aria-expanded', String(open));
+    (open ? document.getElementById('queueClose') : queueToggle).focus({preventScroll:true});
   }
-  const m=MOODS[idx];
-  // Play ring
-  playRing.style.setProperty('--mood-color',m.ringColor);
-  playRing.style.setProperty('--mood-glow',m.ringGlow);
-  // Progress bar on this column
-  const pb=document.getElementById('pb-'+idx);
-  if(pb){
-    pb.style.setProperty('--mood-color',m.ringColor);
-    pb.style.setProperty('--mood-glow',m.ringGlow);
-  }
-  // Skip buttons: light style for dark backgrounds, dark style for light backgrounds
-  const sc='rgba(255,255,255,.5)';
-  const sb='rgba(255,255,255,.2)';
-  const shc='#fff';
-  const shb='rgba(255,255,255,.5)';
-  const shbg='rgba(255,255,255,.08)';
-  playWrap.style.setProperty('--skip-color',sc);
-  playWrap.style.setProperty('--skip-border',sb);
-  playWrap.style.setProperty('--skip-hover-color',shc);
-  playWrap.style.setProperty('--skip-hover-border',shb);
-  playWrap.style.setProperty('--skip-hover-bg',shbg);
-}
+  queueToggle.addEventListener('click', () => setQueueOpen(!queueDrawer.classList.contains('open')));
+  document.getElementById('queueClose').addEventListener('click', () => setQueueOpen(false));
+  queueBackdrop.addEventListener('click', () => setQueueOpen(false));
 
-MOODS.forEach((m,i)=>{
-  const col=document.createElement('div');
-  col.className='col';
-  col.dataset.idx=i;
-  col.dataset.dark=m.dark;
-  col.dataset.bg=m.bg;
-  col.innerHTML=`
-    <div class="col-hit" data-idx="${i}"></div>
-    <div class="col-label-wrap"><span class="col-label">${m.label}</span></div>
-    <div class="col-content">
-      <span class="c-num">${m.num}</span>
-      <div class="c-icon"></div>
-      <h1 class="c-name"><span class="c-name-inner">${m.label.toUpperCase()}</span></h1>
-      <p class="c-desc">${m.desc}</p>
-      <div class="c-track">
-        <div class="c-track-title" id="tt-${i}">—</div>
-        <div class="c-track-artist" id="ta-${i}"></div>
-      </div>
-    </div>
-    <div class="progress-bar" id="pb-${i}"></div>`;
-  colsWrap.appendChild(col);
-
-  const tab=document.createElement('button');
-  tab.className='f-tab';
-  tab.textContent=m.label;
-  tab.dataset.idx=i;
-  fTabs.appendChild(tab);
-});
-
-const playerCol=document.createElement('div');
-playerCol.className='col player';
-playerCol.dataset.idx=PLAYER_IDX;
-playerCol.dataset.dark=0;
-playerCol.dataset.bg='#111117';
-playerCol.innerHTML=`
-  <div class="col-hit" data-idx="${PLAYER_IDX}"></div>
-  <div class="col-label-wrap"><span class="col-label">Player</span></div>
-  <div class="col-content" style="padding-bottom:30px">
-    <span class="c-num">PL</span>
-    <div class="c-icon" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)"></div>
-    <h1 class="c-name" style="font-size:clamp(44px,5vw,72px)"><span class="c-name-inner">PLAYER</span></h1>
-    <div class="yt-zone">
-      <span class="yt-label">Paste YouTube link</span>
-      <div class="yt-row">
-        <input class="yt-input" id="ytInput" type="url" placeholder="youtube.com/watch?v=…" autocomplete="off" spellcheck="false"/>
-        <button class="yt-play-btn" id="ytBtn">PLAY</button>
-      </div>
-    </div>
-    <div class="yt-embed empty" id="ytEmbed"></div>
-    <div class="yt-history" id="ytHistory"></div>
-  </div>`;
-colsWrap.appendChild(playerCol);
-
-const playTab=document.createElement('button');
-playTab.className='f-tab';
-playTab.textContent='Player';
-playTab.dataset.idx=PLAYER_IDX;
-fTabs.appendChild(playTab);
-
-let activeIdx=-1,songs=[],songIdx=0,playing=false,audioCtx=null;
-const cache={},ytHistory=[];
-let progressTimer=null;
-
-// Mood Assistant Tracking
-let songsInCurrentMood = 0;
-let lastMoodIdx = -1;
-let assistantTriggeredThisSession = false;
-
-function suggestMoodShift(currentIdx) {
-  const toast = document.getElementById('moodAssistant');
-  const msg = document.getElementById('assistantMsg');
-  const currentMood = MOODS[currentIdx].label;
-  
-  // Suggestion mapping
-  const suggestions = {
-    'Sad': { to: 'Chill', text: "You've been in your feels for a while. A switch to Chill might lift the weight?" },
-    'Energetic': { to: 'Focus', text: "High energy is great, but maybe it's time to channel it into some deep Focus?" },
-    'Focus': { to: 'Happy', text: "Great work! You've been focused for 3 tracks. Reward yourself with something Happy?" },
-    'Night': { to: 'Chill', text: "The night is deep. Want to drift into a softer Chill vibe?" },
-    'Happy': { to: 'Energetic', text: "Feeling good? Let's take it up a notch with some Energetic beats!" },
-    'Chill': { to: 'Night', text: "Chilling out? Maybe some late-night ambient dreamscapes would fit the mood?" }
-  };
-
-  const suggestion = suggestions[currentMood];
-  if (!suggestion) return;
-
-  msg.textContent = suggestion.text;
-  const targetMoodIdx = MOODS.findIndex(m => m.label === suggestion.to);
-  
-  toast.classList.add('show');
-
-  document.getElementById('assistantYes').onclick = () => {
-    toast.classList.remove('show');
-    switchTo(targetMoodIdx);
-  };
-  document.getElementById('assistantNo').onclick = () => {
-    toast.classList.remove('show');
-  };
-}
-
-function allCols(){return colsWrap.querySelectorAll('.col')}
-
-function positionPlayWrap(idx){
-  if(idx<0||idx>=MOODS.length)return;
-  const col=allCols()[idx];
-  if(!col)return;
-  const cr=col.getBoundingClientRect();
-  const ww=playWrap.offsetWidth;
-  const areaTop=60;
-  const areaH=window.innerHeight-52-60;
-  playWrap.style.left=(cr.left+cr.width/2-ww/2)+'px';
-  playWrap.style.top=(areaTop+areaH*0.62-playWrap.offsetHeight/2)+'px';
-}
-
-function spawnRipple(el,e){
-  const r=el.getBoundingClientRect();
-  const rp=document.createElement('div');
-  rp.className='ripple';
-  rp.style.left=(e.clientX-r.left)+'px';
-  rp.style.top=(e.clientY-r.top)+'px';
-  el.appendChild(rp);
-  setTimeout(()=>rp.remove(),560);
-}
-
-function switchTo(idx,skipHistory=false){
-  if(idx===activeIdx)return;
-  const cols=allCols();
-
-  if(activeIdx>=0&&cols[activeIdx]){
-    const old=cols[activeIdx];
-    old.classList.remove('active');
-    setTimeout(()=>{
-      if(!old.classList.contains('active'))old.style.backgroundColor='rgba(255,255,255,.03)';
-    },300);
+  function setupAnalyser() {
+    if (analyser || !audio.src) return;
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return;
+    audioCtx ||= new Ctor();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    bins = new Uint8Array(analyser.frequencyBinCount);
+    mediaSource = audioCtx.createMediaElementSource(audio);
+    mediaSource.connect(analyser).connect(audioCtx.destination);
   }
 
-  // Save previous index so pauseAudio clears the right progress bar
-  const prevIdx=activeIdx;
-  activeIdx=idx;
-  const col=cols[idx];
-  if(!col)return;
+  const cdAmbient = document.getElementById('cdAmbient');
+  const cdAura = document.querySelector('.cd-aura');
+  const cdIconPlay = document.getElementById('cdIconPlay');
+  const cdIconPause = document.getElementById('cdIconPause');
+  let smoothEnergy = 0;
 
-  col.style.backgroundColor=col.dataset.bg;
-  col.classList.add('active');
+  function drawWave(ts = 0) {
+    if (document.hidden) { raf = 0; return; }
+    const box = wave.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(box.width * dpr));
+    const h = Math.max(1, Math.floor(box.height * dpr));
+    if (wave.width !== w || wave.height !== h) { wave.width = w; wave.height = h; }
+    waveCtx.clearRect(0, 0, w, h);
 
-  // Update play ring color to match this mood
-  updateRingColor(idx);
+    const cs = getComputedStyle(document.body);
+    const c1 = cs.getPropertyValue('--mw-accent').trim() || '#8b6cff';
+    const c2 = cs.getPropertyValue('--mw-accent-2').trim() || '#4f7cff';
+    const mid = h / 2;
+    const t = audio.paused && !toneOn ? 0 : (ts || 0) * 0.0014;
 
-  fTabs.querySelectorAll('.f-tab').forEach((t,i)=>t.classList.toggle('on',i===idx));
+    let activeBins = null;
+    if (window.mwSynth?.isPlaying()) activeBins = window.mwSynth.getBins();
+    else if (analyser && !audio.paused) { analyser.getByteFrequencyData(bins); activeBins = bins; }
 
-  if(idx<MOODS.length){
-    const m=MOODS[idx];
-    document.title=m.label+' — MoodWave';
-    if(!skipHistory)history.replaceState(null,'','#'+m.id);
-    document.body.classList.remove('player-active');
-    // Pause and clear progress bar of the OLD column
-    if(prevIdx>=0&&prevIdx<MOODS.length){
-      audio.pause();playing=false;syncPlayUI();
-      clearInterval(progressTimer);
-      const oldPb=document.getElementById('pb-'+prevIdx);
-      if(oldPb)oldPb.style.width='0%';
+    let targetEnergy = 0;
+    if (activeBins) {
+      let sum = 0;
+      for (let i = 0; i < Math.min(24, activeBins.length); i++) sum += activeBins[i];
+      targetEnergy = sum / (Math.min(24, activeBins.length) * 255);
     }
-    loadSongs(idx);
-    positionPlayWrap(idx);
-    setTimeout(()=>positionPlayWrap(idx),300);
-    setTimeout(()=>positionPlayWrap(idx),600);
-  } else {
-    document.title='Player — MoodWave';
-    if(!skipHistory)history.replaceState(null,'','#player');
-    document.body.classList.add('player-active');
-    audio.pause();playing=false;syncPlayUI();
-    clearInterval(progressTimer);
-    if(prevIdx>=0&&prevIdx<MOODS.length){
-      const oldPb=document.getElementById('pb-'+prevIdx);
-      if(oldPb)oldPb.style.width='0%';
-    }
-  }
-}
+    smoothEnergy += (targetEnergy - smoothEnergy) * 0.14;
+    if (cdAmbient) cdAmbient.style.opacity = String(activeBins ? (0.22 + smoothEnergy * 0.56).toFixed(3) : 0.18);
+    if (cdAura) cdAura.style.transform = activeBins ? `scale(${(1 + smoothEnergy * 0.08).toFixed(3)})` : 'scale(1)';
+    window.__mwPlayerCD?.setEnergy(activeBins ? smoothEnergy : 0);
 
-let loadToken=0; // increments each switch; stale fetches check against it
+    const boost = activeBins ? (0.45 + smoothEnergy * 1.45) : 0.34;
+    const layers = [
+      { amp: 0.28 * boost, freq: 0.0042, speed: 1.1, phase: 0.0, alpha: 0.92, lw: 2.2, color: c1, glow: 22 },
+      { amp: 0.20 * boost, freq: 0.0068, speed: -0.8, phase: 1.6, alpha: 0.54, lw: 1.4, color: c2, glow: 14 },
+      { amp: 0.12 * boost, freq: 0.011, speed: 1.4, phase: 3.1, alpha: 0.34, lw: 1.0, color: '#f4f2ee', glow: 8 },
+    ];
 
-async function loadSongs(idx){
-  const m=MOODS[idx];
-  const token=++loadToken;
-  const ttEl=document.getElementById('tt-'+idx);
-  const taEl=document.getElementById('ta-'+idx);
-  // REMOVED cache check to ensure Workbench updates reflect immediately
-  if(ttEl)ttEl.textContent='Loading…';
-  if(taEl)taEl.textContent='';
-  let fetched=[];
-  try{
-    const r=await fetch('/songs?mood='+m.api+'&t='+Date.now());
-    if(!r.ok)throw 0;
-    fetched=await r.json();
-    // Case-insensitive filtering
-    fetched=fetched.filter(s=>(s.mood||'').toLowerCase()===m.api.toLowerCase());
-  } catch {
-    fetched=(window.allLocalSongs||[]).filter(s=>(s.mood||'').toLowerCase()===m.api.toLowerCase());
-    if(!fetched.length){
-      try{
-        const r=await fetch('songs.json?t='+Date.now());
-        const d=await r.json();
-        fetched=d.filter(s=>(s.mood||'').toLowerCase()===m.api.toLowerCase());
-      }catch{}
-    }
-  }
-  // Discard result if user has already switched to a different mood
-  if(token!==loadToken)return;
-  // cache[m.api]=fetched; // Cache disabled for dev sync
-
-  songs=fetched;
-  if(songs.length)showSong(0,false,idx);
-  else{if(ttEl)ttEl.textContent='No songs found';if(taEl)taEl.textContent=''}
-}
-
-function showSong(i,play=true,moodIdx){
-  const idx=moodIdx!==undefined?moodIdx:activeIdx;
-  if(!songs.length)return;
-  songIdx=((i%songs.length)+songs.length)%songs.length;
-  const s=songs[songIdx];
-  audio.src=s.audio_url||s.url||'';
-  const ttEl=document.getElementById('tt-'+idx);
-  const taEl=document.getElementById('ta-'+idx);
-  if(ttEl)ttEl.textContent=s.title||'Unknown';
-  if(taEl)taEl.textContent=s.artist||'';
-
-  // AI Assistant Logic
-  if (idx === lastMoodIdx) {
-    songsInCurrentMood++;
-    if (songsInCurrentMood === 3 && !assistantTriggeredThisSession) {
-      setTimeout(() => suggestMoodShift(idx), 2000);
-      assistantTriggeredThisSession = true;
-    }
-  } else {
-    songsInCurrentMood = 1;
-    lastMoodIdx = idx;
-    assistantTriggeredThisSession = false;
-  }
-
-  if(play)playAudio();
-}
-
-function updateProgress(){
-  if(!audio.duration)return;
-  const pct=(audio.currentTime/audio.duration)*100;
-  const pb=document.getElementById('pb-'+activeIdx);
-  if(pb)pb.style.width=pct+'%';
-
-  // Update Favicon Pulse (throttled to 500ms for performance)
-  if (analyser) {
-    updateFaviconPulse(window.mw_current_volume || 0, MOODS[activeIdx]?.bg || '#d946ef');
-  }
-}
-
-// ── Dynamic Favicon Logic ──
-const faviconCanvas = document.createElement('canvas');
-faviconCanvas.width = faviconCanvas.height = 32;
-const fCtx = faviconCanvas.getContext('2d');
-const faviconLink = document.querySelector("link[rel*='icon']");
-
-function updateFaviconPulse(power, color) {
-  fCtx.clearRect(0, 0, 32, 32);
-  
-  // Background circle
-  fCtx.beginPath();
-  fCtx.arc(16, 16, 14, 0, Math.PI * 2);
-  fCtx.fillStyle = '#04020e';
-  fCtx.fill();
-
-  // Pulsing mood circle
-  const radius = 8 + (power * 8);
-  fCtx.beginPath();
-  fCtx.arc(16, 16, radius, 0, Math.PI * 2);
-  fCtx.fillStyle = color;
-  fCtx.shadowBlur = 10;
-  fCtx.shadowColor = color;
-  fCtx.fill();
-  
-  // Musical note icon
-  fCtx.font = '16px serif';
-  fCtx.textAlign = 'center';
-  fCtx.textBaseline = 'middle';
-  fCtx.fillStyle = power > 0.5 ? '#fff' : 'rgba(255,255,255,0.8)';
-  fCtx.fillText('🎵', 16, 16);
-
-  faviconLink.href = faviconCanvas.toDataURL('image/png');
-}
-
-let sourceNode, filterNode, distortionNode, gainNode, analyser, stereoPannerNode, eraNodes = {};
-
-function makeDistortionCurve(amount) {
-  const k = typeof amount === 'number' ? amount : 50;
-  const n_samples = 44100;
-  const curve = new Float32Array(n_samples);
-  const deg = Math.PI / 180;
-  for (let i = 0; i < n_samples; ++i) {
-    const x = (i * 2) / n_samples - 1;
-    curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
-  }
-  return curve;
-}
-
-function ensureCtx(){
-  if(audioCtx) return;
-  audioCtx = new(window.AudioContext || window.webkitAudioContext)();
-  sourceNode = audioCtx.createMediaElementSource(audio);
-  
-  // Create Filter Chain
-  filterNode = audioCtx.createBiquadFilter();
-  distortionNode = audioCtx.createWaveShaper();
-  stereoPannerNode = audioCtx.createStereoPanner();
-  gainNode = audioCtx.createGain();
-  analyser = audioCtx.createAnalyser();
-  analyser.fftSize = 256;
-  
-  sourceNode.connect(filterNode);
-  filterNode.connect(distortionNode);
-  distortionNode.connect(stereoPannerNode);
-  stereoPannerNode.connect(gainNode);
-  gainNode.connect(analyser);
-  analyser.connect(audioCtx.destination);
-  
-  // Set initial state
-  setEra('modern');
-}
-
-function setEra(era) {
-  if (!audioCtx) return;
-  
-  // Reset nodes to clean state
-  filterNode.type = 'allpass';
-  filterNode.frequency.value = 1000;
-  filterNode.Q.value = 1;
-  filterNode.gain.value = 0;
-  distortionNode.curve = null;
-  gainNode.gain.value = 1;
-  document.body.className = document.body.className.replace(/\bera-\S+/g, '');
-  
-  if (era === '1920') {
-    // Gramophone: Mid-range + Distortion
-    filterNode.type = 'bandpass';
-    filterNode.frequency.value = 1200;
-    filterNode.Q.value = 6.0;
-    distortionNode.curve = makeDistortionCurve(40);
-    gainNode.gain.value = 1.2;
-    document.body.classList.add('era-1920');
-  } else if (era === '1980') {
-    // VHS: Bass boost + Slight Saturation
-    filterNode.type = 'lowshelf';
-    filterNode.frequency.value = 300;
-    filterNode.gain.value = 12;
-    distortionNode.curve = makeDistortionCurve(10);
-    document.body.classList.add('era-1980');
-  } else if (era === '2077') {
-    // Cyber: High-pass + Extreme Shimmer
-    filterNode.type = 'highpass';
-    filterNode.frequency.value = 1200;
-    distortionNode.curve = makeDistortionCurve(100);
-    gainNode.gain.value = 0.8;
-    document.body.classList.add('era-2077');
-  }
-  
-  // Update UI (only era-btn inside eraSelector, not 8D btn)
-  document.querySelectorAll('#eraSelector .era-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.era === era);
-  });
-}
-
-function playAudio(){
-  ensureCtx();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  audio.play().then(()=>{playing=true;syncPlayUI()}).catch(console.error);
-}
-
-function pauseAudio(){
-  audio.pause();playing=false;syncPlayUI();
-  clearInterval(progressTimer);
-  const pb=document.getElementById('pb-'+activeIdx);
-  if(pb)pb.style.width='0%';
-}
-
-function togglePlay(){
-  if(activeIdx>=MOODS.length)return;
-  if(!songs.length)return;
-  if(!audio.src||audio.src===location.href){showSong(0,true);return}
-  playing?pauseAudio():playAudio();
-}
-
-function syncPlayUI(){
-  if(playing){
-    playTri.classList.add('hide');
-    pauseBars.classList.remove('hide');
-    fDot.classList.add('on');
-    clearInterval(progressTimer);
-    progressTimer=setInterval(updateProgress,500);
-  } else {
-    playTri.classList.remove('hide');
-    pauseBars.classList.add('hide');
-    fDot.classList.remove('on');
-    clearInterval(progressTimer);
-  }
-}
-
-audio.addEventListener('ended',()=>showSong(songIdx+1,true));
-
-window.addEventListener('resize',()=>{
-  if(activeIdx>=0&&activeIdx<MOODS.length)positionPlayWrap(activeIdx);
-});
-
-function extractYTId(url){
-  const ps=[/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/,/^[A-Za-z0-9_-]{11}$/];
-  for(const p of ps){const m=url.match(p);if(m)return m[1]}
-  return null;
-}
-
-function loadYT(raw){
-  const id=extractYTId(raw.trim());
-  const embed=document.getElementById('ytEmbed');
-  const input=document.getElementById('ytInput');
-  if(!id){
-    input.style.borderColor='rgba(255,80,80,.6)';
-    input.style.animation='shake .3s ease';
-    setTimeout(()=>{input.style.borderColor='';input.style.animation=''},900);
-    return;
-  }
-  // NEW: Instead of an iframe, use the audio element with our backend proxy
-  // This allows Time Travel filters to work on YouTube songs!
-  embed.classList.remove('empty');
-  embed.innerHTML = `<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.4);font-family:'DM Mono';font-size:10px;letter-spacing:2px;">STREAMING FROM YOUTUBE PROXY...</div>`;
-  
-  const proxyUrl = `/api/audio/stream?videoId=${id}`;
-  audio.src = proxyUrl;
-  playAudio();
-
-  if(!ytHistory.includes(raw)){ytHistory.unshift(raw);if(ytHistory.length>5)ytHistory.pop();renderHistory()}
-  input.value='';
-}
-
-function renderHistory(){
-  const hist=document.getElementById('ytHistory');
-  if(!hist)return;
-  hist.innerHTML=ytHistory.map((url,i)=>`<div class="yt-history-item" data-yturl="${esc(url)}" title="${esc(url)}">${i+1}. ${esc(url)}</div>`).join('');
-}
-
-// Single unified click handler — no duplicate listeners
-document.addEventListener('click',e=>{
-  if(e.target.id==='ytBtn'){loadYT(document.getElementById('ytInput').value);return}
-  const hi=e.target.closest('.yt-history-item');
-  if(hi){loadYT(hi.dataset.yturl);return}
-  if(e.target.closest('#playRing')){spawnRipple(playRing,e);togglePlay();return}
-  const ft=e.target.closest('.f-tab');
-  if(ft){switchTo(+ft.dataset.idx);return}
-  const eb=e.target.closest('.era-btn');
-  if(eb){
-    ensureCtx();
-    setEra(eb.dataset.era);
-    return;
-  }
-  if(e.target.closest('#skipPrev')){showSong(songIdx-1,playing);return}
-  if(e.target.closest('#skipNext')){showSong(songIdx+1,playing);return}
-});
-
-document.getElementById('ytInput')?.addEventListener('keydown',e=>{
-  if(e.key==='Enter')loadYT(e.target.value);
-});
-
-document.addEventListener('paste',e=>{
-  if(activeIdx!==PLAYER_IDX)return;
-  const text=(e.clipboardData||window.clipboardData).getData('text');
-  if(text&&extractYTId(text.trim())){
-    e.preventDefault();
-    const input=document.getElementById('ytInput');
-    if(input)input.value=text.trim();
-    loadYT(text.trim());
-  }
-});
-
-colsWrap.addEventListener('click',e=>{
-  const hit=e.target.closest('.col-hit');
-  if(hit)switchTo(+hit.dataset.idx);
-});
-
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
-  if(e.code==='Space'){e.preventDefault();togglePlay()}
-  if(e.code==='ArrowRight')showSong(songIdx+1,playing);
-  if(e.code==='ArrowLeft')showSong(songIdx-1,playing);
-  const n=parseInt(e.key);
-  // Keys 1–6 = moods only; Player excluded from keyboard shortcut
-  if(n>=1&&n<=6)switchTo(n-1);
-});
-
-(function(){
-  const ov=document.getElementById('page-overlay');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('out')));
-  document.querySelectorAll('header a[href], .footer a[href]').forEach(a=>{
-    const href=a.getAttribute('href');
-    if(!href||href.startsWith('#')||href.startsWith('http'))return;
-    a.addEventListener('click',function(e){
-      e.preventDefault();
-      ov.className='';
-      ov.style.transform='translateY(100%)';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        ov.classList.add('in');
-        setTimeout(()=>{location.href=href},370);
-      }));
-    });
-  });
-})();
-
-
-(function init(){
-  const hash=location.hash.slice(1).toLowerCase();
-  const fromHash=hash==='player'?PLAYER_IDX:MOODS.findIndex(m=>m.id===hash);
-  const startIdx=fromHash>=0?fromHash:0;
-
-  // Disable transitions on first paint so active column starts fully expanded
-  const cols=allCols();
-  cols.forEach(c=>c.style.transition='none');
-
-  cols.forEach((col,i)=>{
-    col.style.animationDelay=i===startIdx?'0ms':`${55+i*32}ms`;
-    col.classList.add(i===startIdx?'boot-active':'boot-inactive');
-  });
-
-  switchTo(startIdx,true);
-
-  // Re-enable transitions after first frame
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    allCols().forEach(c=>c.style.transition='');
-    if(startIdx<MOODS.length)positionPlayWrap(startIdx);
-    setTimeout(()=>allCols().forEach(c=>c.classList.remove('boot-active','boot-inactive')),900);
-  }));
-})();
-
-// ── Liquid Background Logic (Enhanced Metaballs) ──
-(function(){
-  const lCanvas = document.getElementById('liquid-bg');
-  const lCtx = lCanvas.getContext('2d');
-  function lResize(){lCanvas.width=window.innerWidth;lCanvas.height=window.innerHeight}
-  lResize(); window.addEventListener('resize',lResize);
-
-  const blobs = [];
-  const colors = ['#d946ef','#8b00ff','#00c8ff','#ffcc33','#EF4444','#22c55e'];
-  
-  for(let i=0; i<8; i++) {
-    blobs.push({
-      x: Math.random()*lCanvas.width,
-      y: Math.random()*lCanvas.height,
-      r: Math.random()*150 + 100,
-      vx: (Math.random()-0.5)*1.5,
-      vy: (Math.random()-0.5)*1.5,
-      color: colors[i % colors.length]
-    });
-  }
-  
-  // 8D Audio Logic
-  let mode8d = false;
-  let panAngle = 0;
-  const btn8d = document.getElementById('btn-8d');
-  btn8d.addEventListener('click', () => {
-    ensureCtx();
-    mode8d = !mode8d;
-    btn8d.classList.toggle('active', mode8d);
-    if(mode8d){
-      btn8d.style.boxShadow = '0 0 15px rgba(217,70,239,0.5)';
-      btn8d.style.color = '#d946ef';
-      btn8d.style.borderColor = '#d946ef';
-    } else {
-      btn8d.style.boxShadow = '';
-      btn8d.style.color = '';
-      btn8d.style.borderColor = 'rgba(255,255,255,0.2)';
-      if (stereoPannerNode) stereoPannerNode.pan.value = 0;
-    }
-  });
-
-  function lAnimate(){
-    // 8D Panning Animation
-    if (mode8d && stereoPannerNode) {
-      panAngle += 0.02; // Controls rotation speed
-      stereoPannerNode.pan.value = Math.sin(panAngle);
-    }
-
-    // Rapidly update Audio Globals for Cursor Visualizer (60 FPS)
-    if (typeof analyser !== 'undefined' && analyser) {
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      analyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b) / data.length;
-      window.mw_current_volume = avg / 128; 
-      window.mw_frequency_data = Array.from(data); 
-      window.mw_active_mood_id = MOODS[activeIdx]?.id || 'happy';
-    }
-
-    lCtx.fillStyle = '#04020e';
-    lCtx.fillRect(0,0,lCanvas.width,lCanvas.height);
-    
-    const power = (window.mw_current_volume || 0);
-    const activeMood = MOODS[activeIdx];
-    const moodColor = activeMood ? activeMood.bg : '#d946ef';
-
-    // ── 1. Ambient "Screen Bleed" Lighting (Ambilight) ──
-    const glowIntensity = Math.min(150, power * 200); 
-    document.body.style.boxShadow = `inset 0 0 ${glowIntensity}px ${moodColor}`;
-
-    // ── 2. Audio-Reactive Typography (Breathing Text) ──
-    const activeTitle = document.querySelector('.col.active .c-name-inner');
-    if (activeTitle && power > 0.01) {
-      const textGlow = power * 30;
-      activeTitle.style.textShadow = `0 0 ${textGlow}px ${moodColor}, 0 0 ${textGlow * 2}px ${moodColor}40`;
-      activeTitle.style.letterSpacing = `${power * 4}px`;
-    } else if (activeTitle) {
-      activeTitle.style.textShadow = '';
-      activeTitle.style.letterSpacing = '';
-    }
-
-    blobs.forEach((b, i) => {
-      // Blobs drift
-      b.x += b.vx * (1 + power * 2);
-      b.y += b.vy * (1 + power * 2);
-      
-      // Bounce
-      if(b.x < -b.r) b.x = lCanvas.width + b.r;
-      if(b.x > lCanvas.width + b.r) b.x = -b.r;
-      if(b.y < -b.r) b.y = lCanvas.height + b.r;
-      if(b.y > lCanvas.height + b.r) b.y = -b.r;
-      
-      // Draw gooey blob
-      lCtx.beginPath();
-      const grad = lCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * (1 + power));
-      
-      // Mix current mood color into the blobs
-      if (i < 3) {
-        grad.addColorStop(0, moodColor);
-      } else {
-        grad.addColorStop(0, b.color);
-      }
-      
+    for (const L of layers) {
+      waveCtx.save();
+      waveCtx.beginPath();
+      const grad = waveCtx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, 'transparent');
+      grad.addColorStop(0.14, L.color);
+      grad.addColorStop(0.5, L.color);
+      grad.addColorStop(0.86, L.color);
       grad.addColorStop(1, 'transparent');
-      lCtx.fillStyle = grad;
-      lCtx.arc(b.x, b.y, b.r * (1 + power), 0, Math.PI*2);
-      lCtx.fill();
-    });
-    requestAnimationFrame(lAnimate);
+      waveCtx.strokeStyle = grad;
+      waveCtx.globalAlpha = L.alpha;
+      waveCtx.lineWidth = L.lw * dpr;
+      waveCtx.shadowColor = L.color;
+      waveCtx.shadowBlur = L.glow * dpr;
+
+      const step = Math.max(3, Math.floor(4 * dpr));
+      for (let x = 0; x <= w; x += step) {
+        const nx = x / w;
+        const env = Math.sin(nx * Math.PI);
+        const audioKick = activeBins
+          ? (activeBins[Math.min(activeBins.length - 1, Math.floor(nx * activeBins.length))] / 255) * (h * 0.22) * env
+          : 0;
+        const y = mid
+          + Math.sin((x / dpr) * L.freq + t * L.speed + L.phase) * (h * L.amp + audioKick * 0.45) * env
+          + Math.cos((x / dpr) * L.freq * 1.9 - t * 0.65 + L.phase) * (h * L.amp * 0.28) * env;
+        x === 0 ? waveCtx.moveTo(x, y) : waveCtx.lineTo(x, y);
+      }
+      waveCtx.stroke();
+      waveCtx.restore();
+    }
+    if (!reduced) raf = requestAnimationFrame(drawWave);
   }
-  lAnimate();
+
+  function setUI(playing, label) {
+    artFrame.classList.toggle('playing', playing);
+    deckRoot.classList.toggle('is-playing', playing);
+    window.__mwPlayerCD?.setPlaying(playing);
+    mainPlayBtn.textContent = playing ? '⏸' : '▶';
+    mainPlayBtn.setAttribute('aria-pressed', String(playing));
+    if (cdIconPlay) cdIconPlay.style.display = playing ? 'none' : 'block';
+    if (cdIconPause) cdIconPause.style.display = playing ? 'block' : 'none';
+    deckBadge.textContent = label || (playing ? 'Playing' : 'Standby');
+    queueList.querySelectorAll('.q-item.active').forEach((el) => el.classList.toggle('is-live', playing));
+  }
+
+  function stopTone() {
+    window.mwSynth?.stop();
+    toneOn = false;
+  }
+
+  function startTone(trackTitle) {
+    if (!window.mwSynth) return;
+    window.mwSynth.setVolume(audio.muted ? 0 : Number(volSlider.value));
+    window.mwSynth.start(currentMood);
+    toneOn = true;
+    seekBar.disabled = true;
+    setUI(true, 'Ambient Preview');
+    deckMsg.textContent = trackTitle
+      ? `Original MoodWave ${currentMood} ambient preview (track MP3 not on disk: "${cleanTitle(trackTitle)}").`
+      : `Original MoodWave ${currentMood} ambient preview.`;
+  }
+
+  function renderQueue() {
+    queueCount.textContent = `${queue.length} track${queue.length === 1 ? '' : 's'}`;
+    if (!queue.length) {
+      queueList.innerHTML = '<div class="q-empty">Choose files in Library to build a queue on this device.</div>';
+      return;
+    }
+    queueList.replaceChildren(...queue.map((t, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = i === currentIdx;
+      const live = active && (toneOn || !audio.paused);
+      btn.className = `q-item${active ? ' active' : ''}${live ? ' is-live' : ''}`;
+      btn.innerHTML = `<span class="q-num">${String(i + 1).padStart(2, '0')}</span><span class="q-meta"><div class="q-title">${esc(cleanTitle(t.title))}</div><div class="q-artist">${esc(cleanArtist(t.artist))}</div></span><span class="q-eq" aria-hidden="true"><span></span><span></span><span></span></span>`;
+      btn.addEventListener('click', () => { loadTrack(i, true); setQueueOpen(false); });
+      return btn;
+    }));
+  }
+
+  function applyMood(mood) {
+    currentMood = mood;
+    document.body.dataset.mood = mood;
+    try { history.replaceState(null, '', `?mood=${encodeURIComponent(mood)}`); } catch {}
+    const cs = getComputedStyle(document.body);
+    window.__mwPlayerCD?.setMoodColors(
+      cs.getPropertyValue('--mw-accent').trim() || '#8b6cff',
+      cs.getPropertyValue('--mw-accent-2').trim() || '#4f7cff'
+    );
+    deckMoodLabel.textContent = `The Listening Room · ${mood}`;
+    document.getElementById('openVizLink').href = `visualizer.html?mood=${encodeURIComponent(mood)}`;
+    queue = allSongs.filter((s) => String(s.mood || '').toLowerCase() === mood.toLowerCase());
+    if (!queue.length) queue = allSongs.slice();
+    currentIdx = queue.length ? 0 : -1;
+    renderQueue();
+    if (queue.length && !toneOn && audio.paused && !audio.getAttribute('src')) {
+      npTitle.textContent = cleanTitle(queue[0].title);
+      npArtist.textContent = `${cleanArtist(queue[0].artist)} · ${queue[0].mood || mood}`;
+    }
+  }
+
+  function loadTrack(idx, autoplay) {
+    if (!queue.length) return;
+    if (objectUrl) {
+      window.personalLibrary?.leave();
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+      favBtn.textContent = '♡ Save';
+      favBtn.setAttribute('aria-pressed','false');
+    }
+    stopTone();
+    currentIdx = ((idx % queue.length) + queue.length) % queue.length;
+    const t = queue[currentIdx];
+    audio.src = t.audio_url;
+    setupAnalyser();
+    npTitle.textContent = cleanTitle(t.title);
+    npArtist.textContent = `${cleanArtist(t.artist)} · ${t.mood || currentMood}`;
+    deckMsg.textContent = '';
+    renderQueue();
+    if (autoplay) {
+      userInitiated = true;
+      audio.play().catch((err) => {
+        if (err?.name === 'NotAllowedError') { setUI(false, 'Standby'); deckMsg.textContent = 'Tap play to start audio.'; }
+        else startTone(t.title);
+      });
+    }
+  }
+
+  function togglePlay() {
+    if (toneOn) { stopTone(); setUI(false, 'Paused'); return; }
+    if (!audio.paused) { audio.pause(); return; }
+    if (!audio.getAttribute('src')) {
+      if (!queue.length && window.personalLibrary) return window.personalLibrary.first();
+      if (queue.length) return loadTrack(Math.max(currentIdx, 0), true);
+      return startTone();
+    }
+    userInitiated = true;
+    audio.play().catch((err) => {
+      if (err?.name === 'NotAllowedError') { setUI(false, 'Standby'); deckMsg.textContent = 'Tap play to start audio.'; }
+      else if (objectUrl) deckMsg.textContent = 'Cannot play this file. Try another format.';
+      else startTone(queue[currentIdx]?.title);
+    });
+  }
+
+  mainPlayBtn.addEventListener('click', togglePlay);
+  document.getElementById('cdToggle').addEventListener('click', togglePlay);
+  document.getElementById('cdToggle').addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); togglePlay(); }
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => objectUrl ? window.personalLibrary.step(-1) : loadTrack(currentIdx - 1, true));
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if (objectUrl) return window.personalLibrary.step(1, isShuffle);
+    if (!queue.length) return;
+    const next = isShuffle && queue.length > 1
+      ? (Math.max(currentIdx, 0) + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length
+      : currentIdx + 1;
+    loadTrack(next, true);
+  });
+  shuffleBtn.addEventListener('click', () => { isShuffle = !isShuffle; shuffleBtn.setAttribute('aria-pressed', String(isShuffle)); });
+  repeatBtn.addEventListener('click', () => { isRepeat = !isRepeat; repeatBtn.setAttribute('aria-pressed', String(isRepeat)); });
+  function paintRange(input) {
+    input.style.setProperty('--fill', (input.valueAsNumber / Number(input.max)) * 100 + '%');
+  }
+  let audibleVolume = Number(volSlider.value);
+  audio.volume = audibleVolume;
+  paintRange(volSlider);
+  volSlider.addEventListener('input', () => {
+    paintRange(volSlider);
+    const v = Number(volSlider.value);
+    if (v > 0) audibleVolume = v;
+    audio.volume = v;
+    audio.muted = v === 0;
+    muteBtn.setAttribute('aria-pressed', String(audio.muted));
+    window.mwSynth?.setVolume(audio.muted ? 0 : v);
+  });
+  muteBtn.addEventListener('click', () => {
+    if (audio.muted && audio.volume === 0) {
+      volSlider.value = String(audibleVolume);
+      volSlider.dispatchEvent(new Event('input'));
+      return;
+    }
+    audio.muted = !audio.muted;
+    muteBtn.setAttribute('aria-pressed', String(audio.muted));
+    window.mwSynth?.setVolume(audio.muted ? 0 : Number(volSlider.value));
+  });
+  seekBar.addEventListener('input', () => {
+    paintRange(seekBar);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+  });
+  favBtn.addEventListener('click', () => {
+    if (objectUrl) return window.personalLibrary.favorite();
+    const t = queue[currentIdx];
+    if (!t) return;
+    const favs = (() => { try { return JSON.parse(localStorage.getItem('mw:favs')) || []; } catch { return []; } })();
+    const exists = favs.some((f) => f.src === t.audio_url);
+    const next = exists ? favs.filter((f) => f.src !== t.audio_url) : [{ src: t.audio_url, title: cleanTitle(t.title), artist: cleanArtist(t.artist), mood: t.mood || '' }, ...favs];
+    try { localStorage.setItem('mw:favs', JSON.stringify(next)); } catch {}
+    favBtn.setAttribute('aria-pressed', String(!exists));
+    favBtn.textContent = !exists ? '♥ Saved' : '♡ Save';
+    dispatchEvent(new Event('mw:library'));
+  });
+  window.personalDeck = { applyMood, requestedMood: urlMood ? currentMood : null, clear() {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    npTitle.textContent = 'Select a track';
+    npArtist.textContent = 'Open Library to choose music';
+    deckMsg.textContent = '';
+    favBtn.textContent = '♡ Save';
+    favBtn.setAttribute('aria-pressed','false');
+    setUI(false,'Standby');
+  }, load(f, title, position, artist) {
+    stopTone();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(f);
+    audio.preload = 'metadata';
+    audio.src = objectUrl;
+    setupAnalyser();
+    npTitle.textContent = title;
+    audio.currentTime = position || 0;
+    audio.volume = Number(volSlider.value);
+    npArtist.textContent = artist || 'On this device';
+    deckMsg.textContent = 'Loaded locally. Press Play to listen.';
+    setUI(false, 'Ready');
+  }};
+
+  audio.addEventListener('playing', () => { stopTone(); deckMsg.textContent = ''; seekBar.disabled = false; audioCtx?.resume?.().catch(() => {}); setUI(true, 'Local Audio'); });
+  audio.addEventListener('pause', () => { if (!toneOn) setUI(false, 'Paused'); });
+  audio.addEventListener('error', () => {
+    if (objectUrl) { deckMsg.textContent = 'This audio format could not be played.'; return; }
+    if (userInitiated) startTone(queue[currentIdx]?.title);
+    else setUI(false, 'Standby');
+  });
+  audio.addEventListener('ended', () => {
+    if (isRepeat) { audio.currentTime = 0; audio.play().catch(() => {}); }
+    else if (!objectUrl && queue.length) document.getElementById('nextBtn').click();
+  });
+  function updateTimeline() {
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const elapsed = duration ? audio.currentTime : 0;
+    seekBar.disabled = !duration;
+    seekBar.value = String(duration ? elapsed / duration * 100 : 0);
+    paintRange(seekBar);
+    timeElapsed.textContent = fmt(elapsed);
+    timeDuration.textContent = fmt(duration);
+    seekBar.setAttribute('aria-valuetext', fmt(elapsed) + ' of ' + fmt(duration));
+  }
+  for (const event of ['emptied','durationchange','timeupdate']) audio.addEventListener(event, updateTimeline);
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('personal').open) return;
+    if (e.key === 'Escape') setQueueOpen(false);
+    if (e.target.closest?.('input,button,select,textarea,a,[role="button"]')) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    if (e.key.toLowerCase() === 'm') muteBtn.click();
+    if (e.key.toLowerCase() === 'n') document.getElementById('nextBtn').click();
+    if (e.key.toLowerCase() === 'p') document.getElementById('prevBtn').click();
+    if (e.key.toLowerCase() === 'f') favBtn.click();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!document.hidden && !raf) drawWave();
+  });
+  window.addEventListener('pagehide', () => {
+    stopTone();
+    window.mwSynth?.dispose();
+    if (raf) cancelAnimationFrame(raf);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  });
+
+  applyMood(currentMood);
+  queueToggle.addEventListener('click', () => {
+    if (window.personalLibrary?.queue(queueList,queueCount,()=>setQueueOpen(false))) return;
+    if (allSongs.length) return renderQueue();
+    fetch('/songs')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((songs) => {
+      allSongs = Array.isArray(songs) ? songs : [];
+      applyMood(currentMood);
+    })
+    .catch(() => {
+      queueList.innerHTML = '<div class="q-empty">Catalog unavailable right now. Press Play for an ambient session or load a local audio file.</div>';
+    });
+  });
+  drawWave();
 })();
 </script>
+<script type="module">
+  import { createOpticalCD } from './mw-cd3d.js';
+  const host = document.getElementById('playerCdWebgl');
+  const stack = document.getElementById('cdToggle');
+  const cs = getComputedStyle(document.body);
+  const cd = createOpticalCD(host, {
+    accent: cs.getPropertyValue('--mw-accent').trim() || '#8b6cff',
+    accent2: cs.getPropertyValue('--mw-accent-2').trim() || '#4f7cff',
+    playing: false,
+    baseSpeed: 0,
+  });
+  if (cd) {
+    window.__mwPlayerCD = cd;
+    stack.classList.add('has-webgl');
+    window.addEventListener('pagehide', () => cd.dispose());
+  }
+</script>
+<script src="personal.js"></script>
+<script src="mw-nav.js"></script>
 <script src="mw-cursor.js"></script>
-<script src="mw-player.js"></script>
-<script src="mw-lists.js"></script>
-<script src="mw-merge.js"></script>
-<script src="mw-account.js"></script>
 </body>
 </html>

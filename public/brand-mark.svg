@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="MoodWave">
+  <defs>
+    <linearGradient id="mwWaveGrad" x1="4" y1="32" x2="60" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d946ef"/>
+      <stop offset="52%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#00c8ff"/>
+    </linearGradient>
+  </defs>
+  <path d="M7 44 C11 44, 12 18, 20 18 C27 18, 28 40, 32 40 C36 40, 37 18, 44 18 C52 18, 53 44, 57 44" stroke="url(#mwWaveGrad)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 48 C18 48, 21 31, 32 31 C43 31, 46 48, 51 48" stroke="url(#mwWaveGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+</svg>

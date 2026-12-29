@@ -14,6 +14,23 @@ master.threshold.value = -14;
 master.ratio.value = 6;
 master.connect(ctx.destination);
 
+const masterAnalyser = ctx.createAnalyser();
+masterAnalyser.fftSize = 64;
+masterAnalyser.smoothingTimeConstant = 0.78;
+master.connect(masterAnalyser);
+
+export function getMasterSpectrum(out) {
+  if (!out || ctx.state !== 'running') {
+    if (out) out.fill(0);
+    return false;
+  }
+  masterAnalyser.getByteFrequencyData(out);
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] > 2) return true;
+  }
+  return false;
+}
+
 const guitarBus = ctx.createGain();
 guitarBus.gain.value = 1;
 guitarBus.connect(master);
