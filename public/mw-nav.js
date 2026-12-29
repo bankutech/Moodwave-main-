@@ -7,24 +7,30 @@
 
   let deferredInstall = null;
   const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
   const installBtn = document.createElement('button');
   installBtn.type = 'button';
   installBtn.className = 'mw-install-btn';
   installBtn.textContent = 'Install';
   installBtn.setAttribute('aria-label', 'Install MoodWave app');
-  installBtn.hidden = true;
+  installBtn.hidden = isStandalone || !isIOS;
   if (!isStandalone) nav.append(installBtn);
 
   installBtn.addEventListener('click', async () => {
-    if (!deferredInstall) return;
-    const promptEvent = deferredInstall;
-    deferredInstall = null;
-    installBtn.hidden = true;
-    try {
-      await promptEvent.prompt();
-      await promptEvent.userChoice;
-    } catch {}
+    if (deferredInstall) {
+      const promptEvent = deferredInstall;
+      deferredInstall = null;
+      installBtn.hidden = true;
+      try {
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
+      } catch {}
+      return;
+    }
+    if (isIOS) {
+      window.alert('To install MoodWave on iPhone or iPad, tap Share in Safari, then choose "Add to Home Screen".');
+    }
   });
 
   window.addEventListener('beforeinstallprompt', (e) => {

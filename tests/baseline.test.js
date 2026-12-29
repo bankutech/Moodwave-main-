@@ -107,7 +107,7 @@ test('service worker preserves unrelated caches and validates byte ranges (206/4
       clients: { claim: () => Promise.resolve() },
     },
     caches: {
-      keys: async () => ['other-app-v1', 'moodwave-v1', 'moodwave-v5', 'moodwave-v6', 'moodwave-v7', 'moodwave-v8', 'moodwave-audio'],
+      keys: async () => ['other-app-v1', 'moodwave-v1', 'moodwave-v5', 'moodwave-v6', 'moodwave-v7', 'moodwave-v8', 'moodwave-v9', 'moodwave-audio'],
       delete: async (k) => { deleted.push(k); return true; },
     },
     console,
@@ -117,7 +117,7 @@ test('service worker preserves unrelated caches and validates byte ranges (206/4
   let waitPromise;
   handlers.activate({ waitUntil: (p) => { waitPromise = p; } });
   await waitPromise;
-  assert.deepEqual(deleted, ['moodwave-v1', 'moodwave-v5', 'moodwave-v6', 'moodwave-v7']);
+  assert.deepEqual(deleted, ['moodwave-v1', 'moodwave-v5', 'moodwave-v6', 'moodwave-v7', 'moodwave-v8']);
 
   const payload = new Response(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), {
     status: 200,

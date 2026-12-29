@@ -269,6 +269,15 @@
       button(actions,'Rescan',()=>folder(true));
     } else if ('webkitdirectory' in $('localFolder')) button(actions,'Choose folder',()=>$('localFolder').click());
     options(actions,'Listening mood',moods,document.body.dataset.mood,m=>{change('mood',m);render();});
+    if (Object.keys(state.tracks).length) {
+      button(actions,'Export backup',()=>{
+        const blob = new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),tracks:state.tracks,mood:state.mood},null,2)],{type:'application/json'});
+        const a = Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'moodwave-library-backup.json'});
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        status('Backup downloaded (metadata, tags, favorites & playlists).');
+      });
+    }
     search.hidden = !Object.keys(state.tracks).length;
     if (search.hidden) search.value = '';
     el(body,'p',search.hidden
@@ -315,7 +324,8 @@
         row.prepend(Object.assign(new Image(54,54),{src,alt:''}));
       });
       const duration = Math.floor(track.duration);
-      el(row,'p',[Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0'),track.tag||'Untagged',state.local[id]?'On this device':'Import here to listen',track.artist].filter(Boolean).join(' · '));
+      const tagLabel = track.tag ? track.tag : (state.local[id] ? 'Auto-estimated' : 'Untagged');
+      el(row,'p',[Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0'),tagLabel,state.local[id]?'On this device':'Import here to listen',track.artist].filter(Boolean).join(' · '));
       if (state.local[id]) button(row,track.position?'▶ Resume':'▶ Play',()=>select(id,true,view==='Playlists'?playlist:''));
       else button(row,'Import copy',()=>$('localFile').click());
       button(row,track.favorite?'♥ Saved':'♡ Save',()=>favorite(id));

@@ -744,10 +744,14 @@
     window.mwSynth.start(currentMood);
     toneOn = true;
     seekBar.disabled = true;
+    if (!trackTitle && !objectUrl) {
+      npTitle.textContent = `${currentMood} Ambient Preview`;
+      npArtist.textContent = 'MoodWave Synth · Live Web Audio';
+    }
     setUI(true, 'Ambient Preview');
     deckMsg.textContent = trackTitle
       ? `Original MoodWave ${currentMood} ambient preview (track MP3 not on disk: "${cleanTitle(trackTitle)}").`
-      : `Original MoodWave ${currentMood} ambient preview.`;
+      : `Original MoodWave ${currentMood} ambient preview. Import audio in Library to play your own tracks.`;
   }
 
   function renderQueue() {

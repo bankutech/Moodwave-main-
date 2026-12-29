@@ -1,14 +1,14 @@
-const CACHE = 'moodwave-v8';
+const CACHE = 'moodwave-v9';
 const SKIP = /^\/(api|healthz|readyz|livez)/;
 const AUDIO = 'moodwave-audio';
 const KEEP = 20;
+const KEEP_SHELL = 60;
 const saving = new Set();
 
 self.addEventListener('install', event => {
   const shell = ['player.html','personal.js','personal.css','mw-global.css','mw-util.js','mw-synth.js',
     'mw-cd3d.js','mw-nav.js','mw-cursor.js','brand-mark.svg','manifest.webmanifest',
-    'icon-192.png','icon-512.png','icon-maskable-512.png',
-    'vendor/three/three.module.js','vendor/three/three.core.js'];
+    'icon-192.png','icon-512.png','icon-maskable-512.png'];
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate', (event) => {
@@ -37,7 +37,13 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(url.href, copy)));
+          event.waitUntil(caches.open(CACHE).then(async (cache) => {
+            await cache.put(url.href, copy);
+            const keys = await cache.keys();
+            if (keys.length > KEEP_SHELL) {
+              await Promise.all(keys.slice(0, keys.length - KEEP_SHELL).map((k) => cache.delete(k)));
+            }
+          }));
         }
         return response;
       })
