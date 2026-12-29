@@ -363,6 +363,7 @@
   }
   .file-pill:hover, .util-btn:hover { border-color: var(--mw-accent); color: #fff; }
   .deck-msg { text-align: center; font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.6); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deck-msg:empty { display: none; }
 
   /* Slide-over Queue Drawer */
   .queue-backdrop {
@@ -438,67 +439,100 @@
   .util-btn[aria-pressed=true], .util-btn[aria-expanded=true] { border-color: var(--mw-accent); color: white; }
   .time-row { margin-top: -6px; color: #ffffffcb; }
   @media (max-width: 600px) {
-    .player-stage {
-      --disc: min(62vw, clamp(148px, 34dvh, 270px));
-      padding: 68px 14px max(12px, env(safe-area-inset-bottom));
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
     }
-    .controls-dock { width: 100%; gap: 6px; }
+    .player-stage {
+      position: fixed;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      --disc: min(58vw, clamp(132px, 32dvh, 250px));
+      padding: 64px 12px max(14px, calc(env(safe-area-inset-bottom) + 10px));
+      gap: 6px;
+    }
+    .controls-dock {
+      width: 100%;
+      max-width: 100%;
+      gap: 6px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    .transport { gap: 10px; }
+    .ctrl-btn { min-width: 40px; min-height: 40px; font-size: 15px; }
+    .play-main { min-width: 58px; min-height: 58px; font-size: 18px; }
     .dock-util {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
+      gap: 7px;
       padding-top: 2px;
       width: 100%;
+      box-sizing: border-box;
     }
     .vol-box {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
     .vol-box .util-btn {
-      min-width: 52px;
-      min-height: 36px;
-      padding: 0 10px;
+      flex-shrink: 0;
+      min-width: 46px;
+      min-height: 34px;
+      padding: 0 8px;
       justify-content: center;
       font-size: 10px;
+      border-radius: 10px;
     }
-    .vol-box input[type=range] { flex: 1; height: 34px; width: auto; }
+    .vol-box input[type=range] { flex: 1; min-width: 0; height: 32px; width: auto; }
     .util-right {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
       width: 100%;
+      box-sizing: border-box;
     }
     .util-right :is(.file-pill,.util-btn) {
+      width: 100%;
       min-width: 0;
-      min-height: 40px;
+      min-height: 38px;
       padding: 0 2px;
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
+      font-size: clamp(8.5px, 2.4vw, 10px);
+      letter-spacing: 0.02em;
       justify-content: center;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-      border-radius: 12px;
-      background: rgba(14,14,22,0.58);
+      text-overflow: clip;
+      border-radius: 10px;
+      background: rgba(14,14,22,0.62);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     .cd-aura { width: var(--disc); height: var(--disc); }
-    .deck-eyebrow { letter-spacing: .1em; }
-    .deck-msg { font-size: 10px; min-height: 12px; }
+    .deck-eyebrow { letter-spacing: .08em; font-size: 10px; }
+    .deck-msg { font-size: 10px; min-height: 0; }
   }
-  @media (max-height: 700px) {
-    .player-stage { --disc: clamp(134px, 100dvh - 440px, 210px); }
+  @media (max-height: 700px) and (max-width: 600px) {
+    .player-stage {
+      --disc: min(50vw, clamp(120px, 28dvh, 190px));
+      padding-top: 58px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .play-main { min-width: 52px; min-height: 52px; }
     .controls-dock { gap: 4px; }
-    .cd-aura { width: var(--disc); height: var(--disc); }
   }
-  @media (max-width: 365px) {
-    .util-right { gap: 4px; }
-    .util-right :is(.file-pill,.util-btn) { font-size: 8.5px; letter-spacing: 0; padding: 0 1px; }
-    .deck-eyebrow { font-size: 10px; }
+  @media (max-height: 600px) and (max-width: 600px) {
+    .player-stage { --disc: 112px; }
+    .np-title { font-size: clamp(22px, 6vw, 28px); }
+    .play-main { min-width: 48px; min-height: 48px; }
   }
   @media (min-width: 730px) and (max-height: 510px) {
     .player-stage {
