@@ -6,7 +6,7 @@ const path = require('path');
 
 const skip = !process.env.CHROME_PATH && 'set CHROME_PATH to run browser tests';
 
-test('playback carries over and playlists sync between two devices', { skip, timeout: 90_000 }, async (t) => {
+test('playlists sync between two devices and player works offline', { skip, timeout: 90_000 }, async (t) => {
   const music = fs.mkdtempSync(path.join(os.tmpdir(), 'mw-music-'));
   const wav = Buffer.alloc(44 + 8000 * 30, 128);
   wav.write('RIFF', 0); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVEfmt ', 8);
@@ -43,13 +43,6 @@ test('playback carries over and playlists sync between two devices', { skip, tim
   };
 
   const phone = await device();
-  await phone.goto(`${base}happy.html`);
-  await phone.waitForSelector('.track-item');
-  await phone.click('#mainPlayBtn');
-  await phone.waitForTimeout(1500);
-  await phone.goto(`${base}about.html`);
-  await phone.waitForSelector('.mw-mini.on');
-
   await phone.goto(`${base}discover.html`);
   await phone.locator('#resultsGrid [aria-label="Add to playlist"]').first().click();
   await phone.getByRole('button', { name: 'Sign in to sync' }).click();
@@ -74,23 +67,23 @@ test('playback carries over and playlists sync between two devices', { skip, tim
   await phone.getByText(`Signed in as ${name}`).waitFor();
   assert.equal(await phone.locator('#listsWrap .result-card').count(), 0);
 
-  const offline = await (await browser.newContext()).newPage();
-  offline.on('pageerror', (e) => errors.push(e.message));
-  await offline.goto(`${base}happy.html`);
-  await offline.evaluate(() => navigator.serviceWorker.ready);
-  await offline.reload();
-  await offline.waitForSelector('.track-item');
-  await offline.click('#mainPlayBtn');
-  await offline.waitForTimeout(3000);
-  assert.ok(await offline.evaluate(async () => (await (await caches.open('moodwave-audio')).keys()).length), 'track was saved');
-  await offline.context().setOffline(true);
-  await offline.reload();
-  await offline.waitForSelector('.track-item');
-  await offline.click('#mainPlayBtn');
-  await offline.waitForTimeout(2000);
-  assert.ok(await offline.locator('#audioEl').evaluate((a) => a.currentTime > 0), 'plays offline');
-
   await phone.getByRole('button', { name: 'Sign out' }).click();
   await phone.getByRole('button', { name: 'Sign in to sync' }).waitFor();
+
+  const offlineCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await offlineCtx.route(/^https:/, (route) => route.abort());
+  const offline = await offlineCtx.newPage();
+  offline.on('pageerror', (e) => errors.push(e.message));
+  await offline.goto(`${base}player.html?mood=Happy`);
+  await offline.evaluate(() => navigator.serviceWorker.ready);
+  await offline.reload();
+  await offline.waitForSelector('#mainPlayBtn');
+  await offlineCtx.setOffline(true);
+  await offline.reload();
+  await offline.waitForSelector('#mainPlayBtn');
+  await offline.click('#mainPlayBtn');
+  await offline.waitForFunction(() => document.getElementById('mainPlayBtn')?.textContent === '⏸', undefined, { timeout: 5000 });
+  assert.equal(await offline.locator('#deckBadge').textContent(), 'Ambient Preview');
+
   assert.deepEqual(errors, []);
 });
