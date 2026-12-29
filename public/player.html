@@ -561,7 +561,7 @@
 
 <dialog id="personal" aria-labelledby="personalTitle">
   <header><h2 id="personalTitle">Your library</h2><button id="closePersonal">Close</button></header>
-  <nav aria-label="Personal library"><button data-view="Songs">Songs</button><button data-view="Favorites">Favorites</button><button data-view="Playlists">Playlists</button></nav>
+  <nav aria-label="Personal library"><button data-view="Songs">Songs</button><button data-view="Categories">Categories</button><button data-view="Favorites">Favorites</button><button data-view="Playlists">Playlists</button></nav>
   <p id="personalStatus" role="status"></p>
   <input type="search" id="librarySearch" placeholder="Find a song or artist" aria-label="Find a song or artist" hidden>
   <section id="personalBody"></section>
@@ -820,7 +820,7 @@
     if (toneOn) { stopTone(); setUI(false, 'Paused'); return; }
     if (!audio.paused) { audio.pause(); return; }
     if (!audio.getAttribute('src')) {
-      if (!queue.length && window.personalLibrary) return window.personalLibrary.first();
+      if (!queue.length && window.personalLibrary?.first?.()) return;
       if (queue.length) return loadTrack(Math.max(currentIdx, 0), true);
       return startTone();
     }
@@ -914,6 +914,12 @@
     npArtist.textContent = artist || 'On this device';
     deckMsg.textContent = 'Loaded locally. Press Play to listen.';
     setUI(false, 'Ready');
+  }, playLoaded() {
+    userInitiated = true;
+    audio.play().catch((err) => {
+      if (err?.name === 'NotAllowedError') { setUI(false, 'Ready'); deckMsg.textContent = 'Tap Play to start audio.'; }
+      else deckMsg.textContent = 'Cannot play this file. Try another format.';
+    });
   }};
 
   audio.addEventListener('playing', () => { stopTone(); deckMsg.textContent = ''; seekBar.disabled = false; audioCtx?.resume?.().catch(() => {}); setUI(true, 'Local Audio'); });

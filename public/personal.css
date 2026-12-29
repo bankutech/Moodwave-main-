@@ -21,3 +21,6 @@
 #personal article img { border-radius:8px; object-fit:cover; }
 #personal article img + strong { flex:1; min-width:120px; }
 #personal article button:first-of-type { background:var(--mw-text); color:var(--mw-ink); font-weight:700; }
+#personal .mw-cat-row { gap:6px; margin-block:8px 12px; }
+#personal .mw-cat-row button { min-height:38px; padding:5px 12px; font-size:12px; }
+#personal .mw-play-cat { background:var(--mw-text); color:var(--mw-ink); font-weight:700; }

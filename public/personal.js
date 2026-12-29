@@ -8,7 +8,7 @@
   const moods = ['Happy','Chill','Sad','Energetic','Focus','Night'];
   const status = message => { $('personalStatus').textContent = message; };
   const hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2,'0')).join('');
-  let view = 'Songs', active = '', playlist = '', importing = false;
+  let view = 'Songs', active = '', playlist = '', category = 'All', importing = false;
   const key = 'mw:device-library:v1';
   const state = JSON.parse(localStorage.getItem(key)) || {tracks:{},local:{}};
   const save = () => localStorage.setItem(key, JSON.stringify(state));
@@ -176,8 +176,10 @@
     active = id;
     queuePlaylist = scope;
     paintFavorite();
-    panel.close();
-    if (play) $('cdToggle').click();
+    if (play) {
+      panel.close();
+      window.personalDeck.playLoaded?.();
+    }
   }
   function favorite(id=active) {
     change('favorite',!state.tracks[id].favorite,id);
@@ -272,6 +274,22 @@
     el(body,'p',search.hidden
       ? 'Choose music you own or have permission to play. Only selected files are copied into this browser. No uploads or automatic device scans.'
       : 'Saved on this device · Ranked by mood tags and sound similarity');
+    if (view==='Categories') {
+      const catRow = el(body,'div','',{className:'actions mw-cat-row'});
+      const allIds = Object.keys(state.tracks).filter(id=>state.local[id]);
+      const countOf = (c) => allIds.filter(id => c==='All' ? true : c==='Untagged' ? !state.tracks[id].tag : state.tracks[id].tag===c).length;
+      ['All',...moods,'Untagged'].forEach(c => {
+        const b = button(catRow, `${c} (${countOf(c)})`, () => { category = c; render(); });
+        b.setAttribute('aria-pressed', String(category === c));
+      });
+      const playMoodBtn = button(actions, category==='All' ? '▶ Play All' : `▶ Play ${category}`, () => {
+        const pool = allIds.filter(id => category==='All' ? true : category==='Untagged' ? !state.tracks[id].tag : state.tracks[id].tag===category);
+        if (!pool.length) return status(`No songs in ${category} yet. Use the mood dropdown on any song to categorize it.`);
+        if (moods.includes(category)) change('mood', category);
+        return select(pool[0], true, '');
+      });
+      playMoodBtn.className = 'mw-play-cat';
+    }
     if (view==='Playlists') {
       const lists = [...new Set(Object.values(state.tracks).flatMap(t=>t.lists))];
       if (!lists.includes(playlist)) playlist = lists[0];
@@ -280,10 +298,13 @@
     const query = search.value.trim().toLocaleLowerCase();
     const ids = ordered().filter(id=>{
       const track = state.tracks[id];
-      return (view==='Songs'||(view==='Favorites'?track.favorite:track.lists.includes(playlist))) &&
-        [track.title,track.artist].some(value=>value?.toLocaleLowerCase().includes(query));
+      const matchesView = view==='Songs'
+        || (view==='Categories' && (category==='All' || (category==='Untagged' ? !track.tag : track.tag===category)))
+        || (view==='Favorites' && track.favorite)
+        || (view==='Playlists' && track.lists.includes(playlist));
+      return matchesView && [track.title,track.artist].some(value=>value?.toLocaleLowerCase().includes(query));
     });
-    if (!ids.length) el(body,'p',query?'No matches in this view.':view==='Playlists'?'Use Playlists on a song to add it to a list.':'No songs here yet.');
+    if (!ids.length) el(body,'p',query?'No matches in this view.':view==='Categories'?`No songs tagged ${category} yet. Import files, then pick a mood from each song's dropdown.`:view==='Playlists'?'Use Playlists on a song to add it to a list.':'No songs here yet.');
     for (const id of ids) {
       const track = state.tracks[id], row = el(body,'article','');
       el(row,'strong',track.title);
@@ -294,8 +315,8 @@
         row.prepend(Object.assign(new Image(54,54),{src,alt:''}));
       });
       const duration = Math.floor(track.duration);
-      el(row,'p',[Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0'),state.local[id]?'On this device':'Import here to listen',track.artist].filter(Boolean).join(' · '));
-      if (state.local[id]) button(row,track.position?'Resume here':'Load',()=>select(id,false,view==='Playlists'?playlist:''));
+      el(row,'p',[Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0'),track.tag||'Untagged',state.local[id]?'On this device':'Import here to listen',track.artist].filter(Boolean).join(' · '));
+      if (state.local[id]) button(row,track.position?'▶ Resume':'▶ Play',()=>select(id,true,view==='Playlists'?playlist:''));
       else button(row,'Import copy',()=>$('localFile').click());
       button(row,track.favorite?'♥ Saved':'♡ Save',()=>favorite(id));
       options(row,'Mood tag for '+track.title,['',...moods],track.tag||'',m=>{change('tag',m,id);render();});
@@ -324,7 +345,8 @@
   else if (state.mood) window.personalDeck.applyMood(state.mood);
   window.personalLibrary.first = () => {
     const id = ordered().find(id=>state.local[id]);
-    if (id) select(id,true).catch(()=>status('Import the file again.'));
-    else $('openPersonal').click();
+    if (!id) return false;
+    select(id,true).catch(()=>status('Import the file again.'));
+    return true;
   };
 })();
