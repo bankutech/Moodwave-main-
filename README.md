@@ -1,130 +1,79 @@
-# Moodwave main
+# MoodWave
 
-## Overview
-![MoodWave Hero](https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&q=80&w=1200&h=400)
+MoodWave is a web-based music player, mood discovery app, and 3D instrument studio. It pairs a multi-page vanilla HTML/CSS/JS frontend with an Express 5 and MySQL backend, using local Three.js scenes and the Web Audio API for real-time audio visualization and interactive piano/guitar practice.
 
-**MoodWave** is not just a music player; it's an ambient experience. Designed to bridge the gap between human emotion and digital sound, MoodWave adapts to your current state of mind, providing the perfect soundtrack for every moment of your day.
+## Interesting Techniques
 
-Whether you're looking for the high-octane energy of a workout, the deep focus of a late-night study session, or the tranquil peace of a rainy afternoon, MoodWave is your intelligent companion.
+- **Real-time FFT and pitch detection** — Uses the [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) (`AudioContext` and `AnalyserNode`) to drive audio-reactive 3D visuals from live frequency data and perform monophonic pitch detection with parabolic interpolation, confidence scoring, and cents deviation in [public/studio/practice.js](public/studio/practice.js) and [public/mw-sound-world.js](public/mw-sound-world.js).
+- **Custom GLSL shaders and 3D interaction** — Drives dual-layer wave terrain and particles with custom [WebGL](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API) shaders, procedural instrument geometry, raycast key/fret picking, and explicit GPU resource disposal in [public/mw-sound-world.js](public/mw-sound-world.js), [public/studio/piano3d.js](public/studio/piano3d.js), and [public/studio/fretboard3d.js](public/studio/fretboard3d.js).
+- **Visibility-aware animation loops** — Pairs [`requestAnimationFrame`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) with the [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) (`document.hidden`) and [`ResizeObserver`](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver) so hidden tabs stop rendering and canvases avoid per-frame resizing.
+- **Byte-range aware offline caching** — Uses a [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) in [public/sw.js](public/sw.js) with prefix-scoped cache cleanup, `206`/`416` range-response handling, and `postMessage` cache purging (`MW_CLEAR_AUDIO_CACHE`) on sign-out.
+- **Event-driven playback and autoplay recovery** — Treats [HTMLMediaElement events](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement#events) as the source of truth for transport state, persists progress for local audio, and catches `NotAllowedError` when autoplay is blocked in [public/mw-player.js](public/mw-player.js).
+- **Web MIDI and fallback input** — Supports connect/disconnect handling through the [Web MIDI API](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API) alongside keyboard and pointer controls in [public/studio/](public/studio/).
+- **Conflict-safe library sync** — Uses canonical path-and-query track IDs in [public/mw-merge.js](public/mw-merge.js) and bounded `409 Conflict` retry logic in [public/mw-account.js](public/mw-account.js) to keep playlists, favorites, and ratings consistent.
+- **Mood-driven design tokens** — Applies lighting and palette changes across pages with [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascading_variables/Using_CSS_custom_properties) in [public/mw-global.css](public/mw-global.css).
+- **Deterministic recommendation ranking** — Scores catalog items transparently from user-visible metadata without opaque model claims in [public/mw-recommend.js](public/mw-recommend.js).
 
----
+## Technologies, Libraries, and Fonts
 
-##  The MoodWave Experience
+### Runtime & Backend
 
-| Feature | Why You'll Love It |
-| :--- | :--- |
-| ** 6 Mood Ecosystem** | Curated environments for Happy, Chill, Sad, Energetic, Focus, and Night. |
-| **️ Intelligent Mixer** | Blend different "vibes" to create a personal, cross-mood sonic landscape. |
-| ** Living Visuals** | Real-time, high-fidelity frequency bar visualizers that dance to the rhythm. |
-| ** Infinite Discovery** | Powered by Last.fm and YouTube, find any track in the world instantly. |
-| ** Live Stage** | Experience the magic of live performances with our curated 24/7 stage. |
-| ** DBMS Excellence** | A masterclass in database design, featuring optimized MySQL orchestration. |
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/) [![Express 5](https://img.shields.io/badge/Express-5.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/) [![MySQL](https://img.shields.io/badge/MySQL-mysql2-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://github.com/sidorares/node-mysql2) [![Helmet](https://img.shields.io/badge/Helmet-8.x-222222?style=for-the-badge)](https://helmetjs.github.io/) [![express-rate-limit](https://img.shields.io/badge/express--rate--limit-8.x-4B5563?style=for-the-badge)](https://express-rate-limit.mintlify.app/) [![CORS](https://img.shields.io/badge/CORS-2.x-6B7280?style=for-the-badge)](https://github.com/expressjs/cors) [![dotenv](https://img.shields.io/badge/dotenv-17.x-ECD53F?style=for-the-badge&logo=dotenv&logoColor=black)](https://github.com/motdotla/dotenv)
 
----
+### Frontend, 3D & Testing
 
-## ️ Built for the Modern Web
+[![Three.js](https://img.shields.io/badge/Three.js-0.188-000000?style=for-the-badge&logo=three.js&logoColor=white)](https://threejs.org/) [![WebGL](https://img.shields.io/badge/WebGL-Shaders-990000?style=for-the-badge&logo=webgl&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API) [![Web Audio API](https://img.shields.io/badge/Web%20Audio%20API-DSP%20%2F%20FFT-1E40AF?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) [![Service Worker](https://img.shields.io/badge/Service%20Worker-Offline%20Cache-0F766E?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) [![Playwright](https://img.shields.io/badge/Playwright-core-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
 
-MoodWave is a testament to the power of pure, high-performance web technologies. No bloated frameworks—just raw speed and elegant design.
+### Fonts
 
-### Frontend: The "Neon Glass" Aesthetic
-- **Visual Design**: A premium glassmorphism interface with vibrant neon accents.
-- **Audio Logic**: Harnessing the **Web Audio API** for precision frequency analysis.
-- **Responsive Layout**: Designed to look stunning on every screen size.
-
-### Backend: The Engine of Sound
-- **Architecture**: A robust Node.js/Express ecosystem for seamless data flow.
-- **Streaming**: Advanced YouTube audio extraction with low-latency proxying.
-- **Database**: A highly optimized MySQL schema featuring 9 normalized tables, automated triggers, and complex analytical views.
-
----
-
-##  Setting Up Your Wave
-
-### 1. Prerequisites
-- **Node.js** (v16 or higher)
-- **MySQL Server** (8.0 or higher)
-- **Last.fm API Key** (for track discovery)
-
-### 2. Quick Installation
-```bash
-# Clone the vision
-git clone https://github.com/bankutech/Moodwave-main-.git
-cd Moodwave-main-
-
-npm install
-```
-
-### 3. Database Initialization
-Prepare your database environment by running the provided SQL script:
-```bash
-mysql -u root -p < database.sql
-```
-*This command initializes the `mood` database, sets up all relational structures, and populates sample data.*
-
-### 4. Configuration
-Create a `.env` file in the project root:
-```env
-DB_HOST=localhost
-DB_USER=your_user
-DB_PASSWORD=your_password
-DB_NAME=mood
-PORT=3000
-LASTFM_API_KEY=your_key
-```
-
-### 5. Launch
-```bash
-npm start
-```
-Your MoodWave experience will be waiting for you at `http://localhost:3000`.
-
----
-
-##  The Palette of Sound
-
-Every mood in MoodWave has its own identity:
--  **Happy**: Golden sunshine for your brightest days.
--  **Chill**: Sky blue serenity for moments of peace.
--  **Sad**: Lavender reflections for when the world slows down.
--  **Energetic**: Vibrant red for the drive you need.
--  **Focus**: Teal clarity for your deepest work.
--  **Night**: Indigo depth for the quiet hours.
-
----
-
-##  Join the Wave
-MoodWave is an open-source project born from a passion for music and technology. We welcome contributors who want to help us redefine the digital listening experience.
-
-**License**: Distributed under the MIT License.
-
----
-**Made with ️ and  by [bankutech](https://github.com/bankutech)**
-
-## Getting Started
-Please refer to the source files for specific installation and usage instructions. Ensure that your local environment meets the standard requirements for the associated technologies.
+[![Cormorant Garamond](https://img.shields.io/badge/Google%20Fonts-Cormorant%20Garamond-1A73E8?style=for-the-badge&logo=googlefonts&logoColor=white)](https://fonts.google.com/specimen/Cormorant+Garamond) [![Syne](https://img.shields.io/badge/Google%20Fonts-Syne-1A73E8?style=for-the-badge&logo=googlefonts&logoColor=white)](https://fonts.google.com/specimen/Syne) [![DM Mono](https://img.shields.io/badge/Google%20Fonts-DM%20Mono-1A73E8?style=for-the-badge&logo=googlefonts&logoColor=white)](https://fonts.google.com/specimen/DM+Mono)
 
 ## Project Structure
-This project is organized into standard directories. Key configuration files and primary source code are located in the root directory.
 
-## Security setup
-- Copy `.env.example` to `.env`. Use a MySQL user that only has rights on the `mood` database, not root.
-- Set `ADMIN_KEY` to a long random string and send it as `x-admin-key` for live stream writes and user data routes.
-- Put MP3 files in `music/`.
-- Serve behind HTTPS and set `TRUST_PROXY=1` when behind one reverse proxy.
+```text
+moodwave/
+├── .github/
+├── blender-assets/
+│   └── moodwave-turntable/
+├── docs/
+├── music/
+├── public/
+│   ├── assets/
+│   ├── guitar/
+│   ├── samples/
+│   │   ├── guitar/
+│   │   └── piano/
+│   └── studio/
+├── server/
+│   ├── data/
+│   └── routes/
+├── tests/
+├── .env.example
+├── .gitignore
+├── ANTIGRAVITY_10_PROMPT_QUEUE.md
+├── database.sql
+├── er_model_schema.sql
+├── LIVE_STREAMS_GUIDE.md
+├── migrate_database.sql
+├── MySQL.session.sql
+├── package-lock.json
+├── package.json
+├── PRODUCTION_READINESS.md
+├── README.md
+└── upgrade.sql
+```
 
-## Accounts and tests
-- Existing database: run `mysql -u root -p < upgrade.sql` once.
-- Sign in from the Discover page to sync favourites and playlists.
-- Tests need a loaded database: `npm test`. Set `CHROME_PATH` to include the browser test.
-
-## Play studio & 3D Guitar Studio
-Open `/studio.html` for the Piano and Interactive 3D Guitar Studio (`/studio.html#guitar`):
-- **3D Fretboard**: Powered by Three.js (`/vendor/three/`), featuring 18 frets, movable Capo, 6 vibrating strings, camera presets, and synchronized active/lookahead/chord markers.
-- **Tab Player & Techniques**: 6-line ASCII tab parser supporting hammer-ons (`h`), pull-offs (`p`), slides (`/` `\`), bends (`b`), vibrato (`~`), palm mutes (`x`), 4 tunings (`Standard`, `Drop D`, `Open G`, `DADGAD`), speed control (`25%–125%`), section looping, count-in, and 4-string bass accompaniment.
-- **Backing Track & Mixer**: Play any MoodWave song or local MP3/WAV in the background with independent Guitar & Song volume sliders and sync offset.
-- **Practice Mode & Song Library**: Guided lessons (with 3D fretboard, monophonic Mic pitch detection, and Web MIDI evaluation), searchable/filterable `/api/guitar/songs` library, favourites, and synced practice history.
-- Recording credits are in `public/samples/CREDITS.md`.
-
-## Passwords and offline
-- Forgotten password: `npm run reset-password -- <username> <new password>` on the server.
-- The last 20 local tracks you play are kept for offline listening.
+- [blender-assets/moodwave-turntable/](blender-assets/moodwave-turntable/) — Source `.blend` file, exported `.glb` turntable model, and preview render.
+- [docs/](docs/) — Project documentation, including migration notes.
+- [music/](music/) — Directory for authorized local audio files served by the app.
+- [public/](public/) — Static HTML pages, stylesheets, shared playback/library scripts, service worker, brand SVGs, and web manifest.
+- [public/assets/](public/assets/) — Runtime 3D model and poster images served to the browser.
+- [public/guitar/](public/guitar/) — Guitar-related static resources.
+- [public/samples/](public/samples/) — Sample audio directories split into `guitar/` and `piano/`.
+- [public/studio/](public/studio/) — Interactive 3D piano and guitar studio modules, DSP pitch detection, MIDI handling, and practice engine.
+- [server/](server/) — Express 5 app setup, database pool, validation, and static/Three.js addon serving.
+- [server/data/](server/data/) — Static JSON metadata used by server routes.
+- [server/routes/](server/routes/) — API endpoints for auth, catalog pagination, live listings, guitar data, and retired external embed metadata.
+- [tests/](tests/) — Automated unit, playback, library, recommendation, DSP, studio, security, and backend tests.
+- [database.sql](database.sql), [migrate_database.sql](migrate_database.sql), [upgrade.sql](upgrade.sql), and [er_model_schema.sql](er_model_schema.sql) — SQL schema and migration scripts.
+- [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) — Current QA results, measured DSP benchmarks, and remaining blockers.
