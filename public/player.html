@@ -362,6 +362,46 @@
     transition: border-color .2s, color .2s, background .2s;
   }
   .file-pill:hover, .util-btn:hover { border-color: var(--mw-accent); color: #fff; }
+  .deck-eyebrow .eq-trigger {
+    margin-left: 6px; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid rgba(244,242,238,.22); background: rgba(14,14,22,.48);
+    color: rgba(244,242,238,.86); font: 10px 'DM Mono', monospace;
+    letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .deck-eyebrow .eq-trigger:hover, .deck-eyebrow .eq-trigger.is-active {
+    border-color: var(--mw-accent); color: #fff;
+    background: color-mix(in srgb, var(--mw-accent) 20%, rgba(14,14,22,.6));
+  }
+  #eqModal {
+    margin: auto; width: min(92vw, 440px); padding: 22px;
+    color: var(--mw-text); border: 1px solid rgba(244,242,238,.18); border-radius: 20px;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--mw-accent) 14%, #121218), #0b0b11 70%);
+    box-shadow: 0 30px 100px #000c; color-scheme: dark;
+  }
+  #eqModal::backdrop { background: #03030acc; backdrop-filter: blur(6px); }
+  #eqModal header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  #eqModal h2 { font: 400 30px 'Cormorant Garamond', serif; }
+  #eqModal .eq-close, #eqModal .eq-chip {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(244,242,238,.18); background: rgba(255,255,255,.05);
+    color: #f4f2ee; font: 11px 'DM Mono', monospace; letter-spacing: .06em; cursor: pointer;
+  }
+  #eqModal .eq-chip[aria-pressed="true"] {
+    border-color: var(--mw-accent);
+    background: color-mix(in srgb, var(--mw-accent) 28%, #16161d); color: #fff;
+  }
+  #eqModal .eq-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  #eqModal .eq-label { font: 11px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(244,242,238,.62); margin: 12px 0 8px; }
+  #eqModal .eq-bands { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  #eqModal .eq-band { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #eqModal .eq-band input[type=range] {
+    writing-mode: vertical-lr; direction: rtl; height: 112px; width: 28px;
+    accent-color: var(--mw-accent); cursor: pointer;
+  }
+  #eqModal .eq-band span { font: 10px 'DM Mono', monospace; color: rgba(244,242,238,.72); }
+  #eqModal .eq-band output { font: 10px 'DM Mono', monospace; color: #fff; }
+  #eqModal .eq-note { font: 11px/1.5 system-ui; color: rgba(244,242,238,.62); margin-top: 4px; }
   .deck-msg { text-align: center; font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(244,242,238,.6); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .deck-msg:empty { display: none; }
 
@@ -572,6 +612,7 @@
       <span id="deckMoodLabel">The Listening Room · Night</span>
       <span>·</span>
       <span id="deckBadge">Standby</span>
+      <button type="button" class="eq-trigger" id="openEq" aria-haspopup="dialog" aria-label="Sound EQ and sleep timer">EQ</button>
     </div>
     <h1 class="np-title" id="npTitle">Select a track</h1>
     <div class="np-artist" id="npArtist">Open Library to choose music</div>
@@ -640,6 +681,21 @@
   </div>
 </aside>
 
+<dialog id="eqModal" aria-labelledby="eqTitle">
+  <header><h2 id="eqTitle">Sound &amp; Timer</h2><button type="button" class="eq-close" id="closeEq">Close</button></header>
+  <div class="eq-label">5-Band EQ Presets</div>
+  <div class="eq-row" id="eqPresets"></div>
+  <div class="eq-bands" id="eqBands"></div>
+  <div class="eq-label">Sleep Timer · <span id="timerStatus">Off</span></div>
+  <div class="eq-row" id="timerRow">
+    <button type="button" class="eq-chip" data-min="0" aria-pressed="true">Off</button>
+    <button type="button" class="eq-chip" data-min="15" aria-pressed="false">15m</button>
+    <button type="button" class="eq-chip" data-min="30" aria-pressed="false">30m</button>
+    <button type="button" class="eq-chip" data-min="45" aria-pressed="false">45m</button>
+    <button type="button" class="eq-chip" data-min="60" aria-pressed="false">60m</button>
+  </div>
+  <p class="eq-note">EQ shapes local audio playback in real time using Web Audio BiquadFilter nodes. Sleep timer gently fades out and pauses.</p>
+</dialog>
 <dialog id="personal" aria-labelledby="personalTitle">
   <header><h2 id="personalTitle">Your library</h2><button id="closePersonal">Close</button></header>
   <nav aria-label="Personal library"><button data-view="Songs">Songs</button><button data-view="Categories">Categories</button><button data-view="Favorites">Favorites</button><button data-view="Playlists">Playlists</button></nav>
@@ -697,6 +753,22 @@
   let audioCtx = null;
   let mediaSource = null;
   let analyser = null;
+  let eqFilters = [];
+  const EQ_FREQS = [60, 230, 910, 3600, 14000];
+  const EQ_LABELS = ['60Hz', '230Hz', '910Hz', '3.6k', '14k'];
+  const EQ_PRESETS = {
+    Flat: [0, 0, 0, 0, 0],
+    'Late Night': [-2, 1, 0, -1, -3],
+    'Warm Vinyl': [3, 2, 0, -1, -2],
+    'Bass Boost': [6, 4, 0, 0, 1],
+    'Vocal Air': [-1, 0, 2, 4, 3],
+  };
+  let eqGains = [0, 0, 0, 0, 0];
+  try {
+    const saved = JSON.parse(localStorage.getItem('mw:eq:v1') || 'null');
+    if (Array.isArray(saved) && saved.length === 5 && saved.every((x) => Number.isFinite(x))) eqGains = saved;
+  } catch {}
+  let eqPreset = 'Flat';
   let bins = null;
   let raf = 0;
 
@@ -723,8 +795,122 @@
     analyser.fftSize = 128;
     bins = new Uint8Array(analyser.frequencyBinCount);
     mediaSource = audioCtx.createMediaElementSource(audio);
-    mediaSource.connect(analyser).connect(audioCtx.destination);
+    eqFilters = EQ_FREQS.map((freq, i) => {
+      const f = audioCtx.createBiquadFilter();
+      f.type = i === 0 ? 'lowshelf' : i === EQ_FREQS.length - 1 ? 'highshelf' : 'peaking';
+      f.frequency.value = freq;
+      f.Q.value = 1.1;
+      f.gain.value = eqGains[i] || 0;
+      return f;
+    });
+    let node = mediaSource;
+    for (const f of eqFilters) node = node.connect(f);
+    node.connect(analyser).connect(audioCtx.destination);
   }
+
+  const eqModal = document.getElementById('eqModal');
+  const openEqBtn = document.getElementById('openEq');
+  const eqPresetsEl = document.getElementById('eqPresets');
+  const eqBandsEl = document.getElementById('eqBands');
+  const timerStatusEl = document.getElementById('timerStatus');
+  let sleepEnd = 0;
+  let sleepTick = 0;
+  let sleepFadeStartVol = null;
+
+  function applyEq() {
+    eqFilters.forEach((f, i) => { f.gain.value = eqGains[i] || 0; });
+    try { localStorage.setItem('mw:eq:v1', JSON.stringify(eqGains)); } catch {}
+    const match = Object.entries(EQ_PRESETS).find(([, arr]) => arr.every((v, i) => v === eqGains[i]));
+    eqPreset = match ? match[0] : 'Custom';
+    eqPresetsEl?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === eqPreset)));
+    const active = eqGains.some((g) => g !== 0) || sleepEnd > 0;
+    openEqBtn?.classList.toggle('is-active', active);
+  }
+
+  Object.entries(EQ_PRESETS).forEach(([name, vals]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'eq-chip';
+    b.dataset.preset = name;
+    b.textContent = name;
+    b.setAttribute('aria-pressed', String(name === eqPreset));
+    b.addEventListener('click', () => {
+      eqGains = vals.slice();
+      eqBandsEl.querySelectorAll('input').forEach((inp, i) => {
+        inp.value = String(eqGains[i]);
+        inp.nextElementSibling.textContent = `${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}dB`;
+      });
+      applyEq();
+    });
+    eqPresetsEl?.append(b);
+  });
+
+  EQ_LABELS.forEach((label, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'eq-band';
+    const inp = document.createElement('input');
+    inp.type = 'range'; inp.min = '-10'; inp.max = '10'; inp.step = '1';
+    inp.value = String(eqGains[i] || 0);
+    inp.setAttribute('aria-label', `${label} gain`);
+    const out = document.createElement('output');
+    out.textContent = `${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}dB`;
+    const lbl = document.createElement('span');
+    lbl.textContent = label;
+    inp.addEventListener('input', () => {
+      eqGains[i] = Number(inp.value);
+      out.textContent = `${eqGains[i] > 0 ? '+' : ''}${eqGains[i]}dB`;
+      applyEq();
+    });
+    wrap.append(inp, out, lbl);
+    eqBandsEl?.append(wrap);
+  });
+
+  function setSleepTimer(minutes) {
+    if (sleepTick) { clearInterval(sleepTick); sleepTick = 0; }
+    if (sleepFadeStartVol !== null) {
+      audio.volume = sleepFadeStartVol;
+      window.mwSynth?.setVolume(audio.muted ? 0 : sleepFadeStartVol);
+      sleepFadeStartVol = null;
+    }
+    sleepEnd = minutes > 0 ? Date.now() + minutes * 60_000 : 0;
+    document.querySelectorAll('#timerRow button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.min) === minutes)));
+    if (!sleepEnd) {
+      timerStatusEl.textContent = 'Off';
+      openEqBtn.textContent = 'EQ';
+      applyEq();
+      return;
+    }
+    const tick = () => {
+      const leftMs = sleepEnd - Date.now();
+      if (leftMs <= 0) {
+        clearInterval(sleepTick); sleepTick = 0; sleepEnd = 0;
+        if (toneOn) stopTone();
+        audio.pause();
+        if (sleepFadeStartVol !== null) { audio.volume = sleepFadeStartVol; sleepFadeStartVol = null; }
+        timerStatusEl.textContent = 'Off';
+        openEqBtn.textContent = 'EQ';
+        deckMsg.textContent = 'Sleep timer finished. Goodnight.';
+        applyEq();
+        return;
+      }
+      if (leftMs <= 3000) {
+        if (sleepFadeStartVol === null) sleepFadeStartVol = Number(volSlider.value);
+        const fade = Math.max(0, sleepFadeStartVol * (leftMs / 3000));
+        audio.volume = fade;
+        window.mwSynth?.setVolume(fade);
+      }
+      const mins = Math.ceil(leftMs / 60_000);
+      timerStatusEl.textContent = `${mins} min left`;
+      openEqBtn.textContent = `EQ · ${mins}m`;
+    };
+    tick();
+    sleepTick = setInterval(tick, 1000);
+    applyEq();
+  }
+  document.querySelectorAll('#timerRow button').forEach((b) => b.addEventListener('click', () => setSleepTimer(Number(b.dataset.min))));
+  openEqBtn?.addEventListener('click', () => { applyEq(); eqModal.showModal(); });
+  document.getElementById('closeEq')?.addEventListener('click', () => eqModal.close());
+  applyEq();
 
   const cdAmbient = document.getElementById('cdAmbient');
   const cdAura = document.querySelector('.cd-aura');
@@ -1016,6 +1202,7 @@
   });
   audio.addEventListener('ended', () => {
     if (isRepeat) { audio.currentTime = 0; audio.play().catch(() => {}); }
+    else if (objectUrl && window.personalLibrary) window.personalLibrary.step(1, isShuffle, true);
     else if (!objectUrl && queue.length) document.getElementById('nextBtn').click();
   });
   function updateTimeline() {
@@ -1031,11 +1218,12 @@
   for (const event of ['emptied','durationchange','timeupdate']) audio.addEventListener(event, updateTimeline);
 
   document.addEventListener('keydown', (e) => {
-    if (document.getElementById('personal').open) return;
+    if (document.getElementById('personal').open || eqModal.open) return;
     if (e.key === 'Escape') setQueueOpen(false);
     if (e.target.closest?.('input,button,select,textarea,a,[role="button"]')) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     if (e.key.toLowerCase() === 'm') muteBtn.click();
+    if (e.key.toLowerCase() === 'e') { applyEq(); eqModal.showModal(); }
     if (e.key.toLowerCase() === 'n') document.getElementById('nextBtn').click();
     if (e.key.toLowerCase() === 'p') document.getElementById('prevBtn').click();
     if (e.key.toLowerCase() === 'f') favBtn.click();

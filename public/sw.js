@@ -1,4 +1,4 @@
-const CACHE = 'moodwave-v11';
+const CACHE = 'moodwave-v12';
 const SKIP = /^\/(api|healthz|readyz|livez)/;
 const AUDIO = 'moodwave-audio';
 const KEEP = 20;

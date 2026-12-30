@@ -162,6 +162,11 @@
   let selection = 0, queuePlaylist = '';
   function playable() {
     const ids = ordered().filter(id=>state.local[id]);
+    if (queuePlaylist && queuePlaylist.startsWith('cat:')) {
+      const cat = queuePlaylist.slice(4);
+      const members = ids.filter(id => cat === 'All' ? true : cat === 'Untagged' ? !state.tracks[id].tag : state.tracks[id].tag === cat);
+      if (members.length) return members;
+    }
     const members = ids.filter(id=>state.tracks[id].lists.includes(queuePlaylist));
     return members.length ? members : ids;
   }
@@ -198,12 +203,12 @@
       el(item,'span',state.tracks[id].title,{className:'q-title'});
     });
     return true;
-  },step(dir,shuffle) {
+  },step(dir,shuffle,forcePlay=false) {
     const ids = playable();
     if (!ids.length) return;
     const offset = shuffle && ids.length>1 ? 1+Math.floor(Math.random()*(ids.length-1)) : dir;
     const index = ids.indexOf(active);
-    select(ids[index < 0 ? 0 : (index+offset+ids.length)%ids.length],!audio.paused).catch(()=>status('Could not open local copy.'));
+    select(ids[index < 0 ? 0 : (index+offset+ids.length)%ids.length],forcePlay || !audio.paused).catch(()=>status('Could not open local copy.'));
   }};
   audio.addEventListener('pause',progress);
   audio.addEventListener('ended',progress);
@@ -295,7 +300,7 @@
         const pool = allIds.filter(id => category==='All' ? true : category==='Untagged' ? !state.tracks[id].tag : state.tracks[id].tag===category);
         if (!pool.length) return status(`No songs in ${category} yet. Use the mood dropdown on any song to categorize it.`);
         if (moods.includes(category)) change('mood', category);
-        return select(pool[0], true, '');
+        return select(pool[0], true, `cat:${category}`);
       });
       playMoodBtn.className = 'mw-play-cat';
     }
@@ -326,7 +331,7 @@
       const duration = Math.floor(track.duration);
       const tagLabel = track.tag ? track.tag : (state.local[id] ? 'Auto-estimated' : 'Untagged');
       el(row,'p',[Math.floor(duration/60)+':'+String(duration%60).padStart(2,'0'),tagLabel,state.local[id]?'On this device':'Import here to listen',track.artist].filter(Boolean).join(' · '));
-      if (state.local[id]) button(row,track.position?'▶ Resume':'▶ Play',()=>select(id,true,view==='Playlists'?playlist:''));
+      if (state.local[id]) button(row,track.position?'▶ Resume':'▶ Play',()=>select(id,true,view==='Playlists'?playlist:view==='Categories'?`cat:${category}`:''));
       else button(row,'Import copy',()=>$('localFile').click());
       button(row,track.favorite?'♥ Saved':'♡ Save',()=>favorite(id));
       options(row,'Mood tag for '+track.title,['',...moods],track.tag||'',m=>{change('tag',m,id);render();});
@@ -339,13 +344,29 @@
         delete state.tracks[id];
         save(); render();
       });
-      button(row,'Playlists',()=>{
-        const value = prompt('Playlist names, separated by commas',track.lists.join(', '));
-        if (value===null) return;
-        const lists = [...new Set(value.split(',').map(s=>s.trim()).filter(Boolean))];
-        if (lists.length>20 || lists.some(s=>s.length>120 || /[\\/\x00-\x1f]/.test(s))) return status('Use up to 20 short names without slashes.');
-        change('lists',lists,id); render();
+      const plWrap = el(row,'div','',{className:'mw-pl-inline'});
+      const existing = track.lists || [];
+      existing.forEach((plName) => {
+        const chip = button(plWrap, `${plName} ×`, () => {
+          change('lists', existing.filter((x) => x !== plName), id);
+          render();
+        });
+        chip.className = 'mw-pl-chip';
+        chip.setAttribute('aria-label', `Remove ${track.title} from playlist ${plName}`);
       });
+      const plInput = el(plWrap,'input','',{type:'text',placeholder:'Add to playlist…',maxLength:60});
+      plInput.setAttribute('aria-label', `New playlist name for ${track.title}`);
+      const addPl = () => {
+        const name = plInput.value.trim();
+        if (!name) return;
+        if (name.length > 60 || /[\\/\x00-\x1f]/.test(name)) return status('Use a short playlist name without slashes.');
+        if (existing.length >= 20) return status('Up to 20 playlists per song.');
+        if (!existing.includes(name)) change('lists', [...existing, name], id);
+        render();
+      };
+      plInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPl(); } });
+      const addBtn = button(plWrap, '+ Add', addPl);
+      addBtn.className = 'mw-pl-add';
     }
   }
   $('openPersonal').onclick = ()=>{ render(); panel.showModal(); };
