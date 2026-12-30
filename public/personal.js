@@ -10,8 +10,22 @@
   const hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2,'0')).join('');
   let view = 'Songs', active = '', playlist = '', category = 'All', importing = false;
   const key = 'mw:device-library:v1';
-  const state = JSON.parse(localStorage.getItem(key)) || {tracks:{},local:{}};
-  const save = () => localStorage.setItem(key, JSON.stringify(state));
+  const state = (() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return { tracks: parsed.tracks || {}, local: parsed.local || {}, ...(parsed.mood ? { mood: parsed.mood } : {}) };
+      }
+    } catch {}
+    return { tracks: {}, local: {} };
+  })();
+  const save = () => {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      status('Browser storage is full — export a backup or remove unused copies.');
+    }
+  };
   const db = new Promise((resolve,reject) => {
     const request = indexedDB.open('mw-personal',1);
     request.onupgradeneeded = () => request.result.createObjectStore('files');

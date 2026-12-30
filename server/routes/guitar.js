@@ -30,14 +30,14 @@ router.get('/songs', (req, res) => {
   if (guitarType && guitarType !== 'all') {
     list = list.filter((s) => s.guitarType.toLowerCase() === guitarType);
   }
-  res.json(list);
+  res.set('Cache-Control', 'public, max-age=300').json(list);
 });
 
 router.get('/songs/:id', (req, res) => {
   const songId = v.text(req.params.id, 'id', 80, true);
   const song = readSongs().find((s) => s.id === songId);
   if (!song) throw new HttpError(404, 'Guitar song not found');
-  res.json(song);
+  res.set('Cache-Control', 'public, max-age=300').json(song);
 });
 
 module.exports = router;

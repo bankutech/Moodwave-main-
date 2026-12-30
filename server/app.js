@@ -1,4 +1,5 @@
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
 const config = require('./config');
@@ -8,6 +9,12 @@ const security = require('./security');
 const app = express();
 app.set('trust proxy', config.trustProxy);
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  const incoming = req.get('x-request-id');
+  req.id = incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.id);
+  next();
+});
 app.use(security.headers);
 if (config.origins.length) app.use(cors({ origin: config.origins }));
 app.use('/api/me', express.json({ limit: '512kb' }));
@@ -59,9 +66,12 @@ app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => {
   const isBadJson = err instanceof SyntaxError && err.status === 400 && 'body' in err;
   const status = isBadJson ? 400 : (err.status || 500);
-  if (status >= 500) console.error(err.expose ? err.message : err.stack);
+  if (status >= 500) console.error(`[${req.id}]`, err.expose ? err.message : err.stack);
   if (res.headersSent) return next(err);
-  return res.status(status).json({ error: isBadJson ? 'Invalid JSON body' : (err.expose ? err.message : 'Something went wrong') });
+  return res.status(status).json({
+    error: isBadJson ? 'Invalid JSON body' : (err.expose ? err.message : 'Something went wrong'),
+    ...(status >= 500 ? { requestId: req.id } : {}),
+  });
 });
 
 module.exports = app;

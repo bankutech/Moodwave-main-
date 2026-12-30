@@ -10,9 +10,12 @@ const withAudioUrls = (songs) => songs.map((song) => {
   return { ...song, audio_url: `/music/${encodeURIComponent(file)}` };
 });
 
+let cachedStaticSongs = null;
 async function fromFile(mood) {
-  const songs = JSON.parse(await fs.readFile(path.join(config.publicDir, 'songs.json'), 'utf8'));
-  return mood ? songs.filter((s) => String(s.mood).toLowerCase() === mood.toLowerCase()) : songs;
+  if (!cachedStaticSongs) {
+    cachedStaticSongs = JSON.parse(await fs.readFile(path.join(config.publicDir, 'songs.json'), 'utf8'));
+  }
+  return mood ? cachedStaticSongs.filter((s) => String(s.mood).toLowerCase() === mood.toLowerCase()) : cachedStaticSongs;
 }
 
 router.get('/songs', async (req, res) => {
