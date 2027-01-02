@@ -1,5 +1,7 @@
 # MoodWave
 
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=white)
+
 A browser music player and mood discovery workspace, with a Web Audio visualizer and interactive local instrument scenes.
 
 > **Scope:** The former Vercel hosting is retired. Use locally supplied or authorized music; the project does not grant rights to third-party audio.
