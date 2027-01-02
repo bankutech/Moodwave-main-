@@ -1,0 +1,13 @@
+flowchart TD
+    S([Start]) --> A[Choose a mood or music view]
+    A --> B[Select track]
+    B --> C[Load shared player]
+    C --> D{Mark as favorite?}
+    D -- Yes --> E[Update favorite collection]
+    D -- No --> F[Continue playback]
+    E --> F
+    F --> G{Account synchronization requested?}
+    G -- Yes --> H[Send collection update to account API]
+    G -- No --> I[Preserve local playback preferences]
+    H --> T([End])
+    I --> T

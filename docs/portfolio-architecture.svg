@@ -1,8 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 604" role="img" aria-labelledby="title">
-<title id="title">MoodWave system architecture</title>
-<rect width="900" height="604" rx="18" fill="#f3f5f7"/><text x="450" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#1f2937">MoodWave</text><text x="450" y="80" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#475569">System architecture</text>
-<rect x="80" y="105" width="740" height="70" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><text x="450" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="600" fill="#1f2937">Browser mood views</text><path d="M450 175 V211 M440 201 L450 211 L460 201" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="80" y="221" width="740" height="70" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><text x="450" y="264" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="600" fill="#1f2937">Shared playback and collection state</text><path d="M450 291 V327 M440 317 L450 327 L460 317" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="80" y="337" width="740" height="70" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><text x="450" y="380" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="600" fill="#1f2937">Express catalog and account routes</text><path d="M450 407 V443 M440 433 L450 443 L460 433" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="80" y="453" width="740" height="70" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><text x="450" y="496" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="600" fill="#1f2937">Database and authorized audio</text>
+<svg width="554pt" height="1067pt"
+ viewBox="0.00 0.00 553.56 1067.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(17.28 1049.76)">
+<title>G</title>
+<polygon fill="#f6f8f7" stroke="transparent" points="-17.28,17.28 -17.28,-1049.76 536.28,-1049.76 536.28,17.28 -17.28,17.28"/>
+<!-- S -->
+<g id="node1" class="node">
+<title>S</title>
+<ellipse fill="#d5e7ef" stroke="#167c80" stroke-width="2" cx="307.5" cy="-1005.61" rx="50.41" ry="26.74"/>
+<text text-anchor="middle" x="307.5" y="-1000.61" font-family="Arial" font-size="20.00" fill="#163338">Start</text>
+</g>
+<!-- A -->
+<g id="node2" class="node">
+<title>A</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M420.5,-931.74C420.5,-931.74 194.5,-931.74 194.5,-931.74 188.5,-931.74 182.5,-925.74 182.5,-919.74 182.5,-919.74 182.5,-883.74 182.5,-883.74 182.5,-877.74 188.5,-871.74 194.5,-871.74 194.5,-871.74 420.5,-871.74 420.5,-871.74 426.5,-871.74 432.5,-877.74 432.5,-883.74 432.5,-883.74 432.5,-919.74 432.5,-919.74 432.5,-925.74 426.5,-931.74 420.5,-931.74"/>
+<text text-anchor="middle" x="307.5" y="-907.74" font-family="Arial" font-size="20.00" fill="#163338">Choose a mood or music</text>
+<text text-anchor="middle" x="307.5" y="-885.74" font-family="Arial" font-size="20.00" fill="#163338">view</text>
+</g>
+<!-- S&#45;&gt;A -->
+<g id="edge1" class="edge">
+<title>S&#45;&gt;A</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M307.5,-978.64C307.5,-967.05 307.5,-953.17 307.5,-940.46"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="310.48,-940.4 307.5,-931.9 304.53,-940.4 310.48,-940.4"/>
+</g>
+<!-- B -->
+<g id="node3" class="node">
+<title>B</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M361.5,-824.74C361.5,-824.74 253.5,-824.74 253.5,-824.74 247.5,-824.74 241.5,-818.74 241.5,-812.74 241.5,-812.74 241.5,-798.74 241.5,-798.74 241.5,-792.74 247.5,-786.74 253.5,-786.74 253.5,-786.74 361.5,-786.74 361.5,-786.74 367.5,-786.74 373.5,-792.74 373.5,-798.74 373.5,-798.74 373.5,-812.74 373.5,-812.74 373.5,-818.74 367.5,-824.74 361.5,-824.74"/>
+<text text-anchor="middle" x="307.5" y="-800.74" font-family="Arial" font-size="20.00" fill="#163338">Select track</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge2" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M307.5,-871.51C307.5,-859.4 307.5,-845.44 307.5,-833.59"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="310.48,-833.51 307.5,-825.01 304.53,-833.51 310.48,-833.51"/>
+</g>
+<!-- C -->
+<g id="node4" class="node">
+<title>C</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M395.5,-739.74C395.5,-739.74 219.5,-739.74 219.5,-739.74 213.5,-739.74 207.5,-733.74 207.5,-727.74 207.5,-727.74 207.5,-713.74 207.5,-713.74 207.5,-707.74 213.5,-701.74 219.5,-701.74 219.5,-701.74 395.5,-701.74 395.5,-701.74 401.5,-701.74 407.5,-707.74 407.5,-713.74 407.5,-713.74 407.5,-727.74 407.5,-727.74 407.5,-733.74 401.5,-739.74 395.5,-739.74"/>
+<text text-anchor="middle" x="307.5" y="-715.74" font-family="Arial" font-size="20.00" fill="#163338">Load shared player</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge3" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M307.5,-786.73C307.5,-775.6 307.5,-761.12 307.5,-748.65"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="310.48,-748.5 307.5,-740 304.53,-748.5 310.48,-748.5"/>
+</g>
+<!-- D -->
+<g id="node5" class="node">
+<title>D</title>
+<polygon fill="#dbeceb" stroke="#167c80" stroke-width="2" points="307.5,-654.74 126.5,-616.74 307.5,-578.74 488.5,-616.74 307.5,-654.74"/>
+<text text-anchor="middle" x="307.5" y="-611.74" font-family="Arial" font-size="20.00" fill="#163338">Mark as favorite?</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge4" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M307.5,-701.5C307.5,-690.88 307.5,-676.97 307.5,-663.54"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="310.48,-663.33 307.5,-654.83 304.53,-663.33 310.48,-663.33"/>
+</g>
+<!-- E -->
+<g id="node6" class="node">
+<title>E</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M286.5,-514.74C286.5,-514.74 58.5,-514.74 58.5,-514.74 52.5,-514.74 46.5,-508.74 46.5,-502.74 46.5,-502.74 46.5,-488.74 46.5,-488.74 46.5,-482.74 52.5,-476.74 58.5,-476.74 58.5,-476.74 286.5,-476.74 286.5,-476.74 292.5,-476.74 298.5,-482.74 298.5,-488.74 298.5,-488.74 298.5,-502.74 298.5,-502.74 298.5,-508.74 292.5,-514.74 286.5,-514.74"/>
+<text text-anchor="middle" x="172.5" y="-490.74" font-family="Arial" font-size="20.00" fill="#163338">Update favorite collection</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge5" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M273.43,-585.71C250.6,-565.58 220.93,-539.43 199.68,-520.7"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="201.44,-518.28 193.1,-514.89 197.5,-522.75 201.44,-518.28"/>
+<text text-anchor="middle" x="250" y="-542.94" font-family="Arial" font-size="16.00" fill="#334155">Yes</text>
+</g>
+<!-- F -->
+<g id="node7" class="node">
+<title>F</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M347,-429.74C347,-429.74 178,-429.74 178,-429.74 172,-429.74 166,-423.74 166,-417.74 166,-417.74 166,-403.74 166,-403.74 166,-397.74 172,-391.74 178,-391.74 178,-391.74 347,-391.74 347,-391.74 353,-391.74 359,-397.74 359,-403.74 359,-403.74 359,-417.74 359,-417.74 359,-423.74 353,-429.74 347,-429.74"/>
+<text text-anchor="middle" x="262.5" y="-405.74" font-family="Arial" font-size="20.00" fill="#163338">Continue playback</text>
+</g>
+<!-- D&#45;&gt;F -->
+<g id="edge6" class="edge">
+<title>D&#45;&gt;F</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M309.32,-578.99C310.75,-550.11 312.5,-514.74 312.5,-514.74 312.5,-514.74 312.5,-476.74 312.5,-476.74 312.5,-476.74 295.92,-455.18 281.85,-436.9"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="283.97,-434.77 276.43,-429.85 279.25,-438.4 283.97,-434.77"/>
+<text text-anchor="middle" x="323" y="-491.94" font-family="Arial" font-size="16.00" fill="#334155">No</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge7" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M192.03,-476.73C205.03,-464.74 222.26,-448.85 236.43,-435.78"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="238.47,-437.95 242.7,-430 234.43,-433.58 238.47,-437.95"/>
+</g>
+<!-- G -->
+<g id="node8" class="node">
+<title>G</title>
+<polygon fill="#dbeceb" stroke="#167c80" stroke-width="2" points="262.5,-344.74 17.5,-284.74 262.5,-224.74 507.5,-284.74 262.5,-344.74"/>
+<text text-anchor="middle" x="262.5" y="-290.74" font-family="Arial" font-size="20.00" fill="#163338">Account synchronization</text>
+<text text-anchor="middle" x="262.5" y="-268.74" font-family="Arial" font-size="20.00" fill="#163338">requested?</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge8" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M262.5,-391.71C262.5,-381.42 262.5,-367.8 262.5,-353.76"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="265.48,-353.5 262.5,-345 259.53,-353.5 265.48,-353.5"/>
+</g>
+<!-- H -->
+<g id="node9" class="node">
+<title>H</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M241,-160.74C241,-160.74 12,-160.74 12,-160.74 6,-160.74 0,-154.74 0,-148.74 0,-148.74 0,-112.74 0,-112.74 0,-106.74 6,-100.74 12,-100.74 12,-100.74 241,-100.74 241,-100.74 247,-100.74 253,-106.74 253,-112.74 253,-112.74 253,-148.74 253,-148.74 253,-154.74 247,-160.74 241,-160.74"/>
+<text text-anchor="middle" x="126.5" y="-136.74" font-family="Arial" font-size="20.00" fill="#163338">Send collection update to</text>
+<text text-anchor="middle" x="126.5" y="-114.74" font-family="Arial" font-size="20.00" fill="#163338">account API</text>
+</g>
+<!-- G&#45;&gt;H -->
+<g id="edge9" class="edge">
+<title>G&#45;&gt;H</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M219.09,-235.23C199.31,-213.12 176.32,-187.43 158.2,-167.17"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="160.38,-165.15 152.5,-160.8 155.95,-169.11 160.38,-165.15"/>
+<text text-anchor="middle" x="200" y="-188.94" font-family="Arial" font-size="16.00" fill="#334155">Yes</text>
+</g>
+<!-- I -->
+<g id="node10" class="node">
+<title>I</title>
+<path fill="#ffffff" stroke="#167c80" stroke-width="2" d="M507,-160.74C507,-160.74 292,-160.74 292,-160.74 286,-160.74 280,-154.74 280,-148.74 280,-148.74 280,-112.74 280,-112.74 280,-106.74 286,-100.74 292,-100.74 292,-100.74 507,-100.74 507,-100.74 513,-100.74 519,-106.74 519,-112.74 519,-112.74 519,-148.74 519,-148.74 519,-154.74 513,-160.74 507,-160.74"/>
+<text text-anchor="middle" x="399.5" y="-136.74" font-family="Arial" font-size="20.00" fill="#163338">Preserve local playback</text>
+<text text-anchor="middle" x="399.5" y="-114.74" font-family="Arial" font-size="20.00" fill="#163338">preferences</text>
+</g>
+<!-- G&#45;&gt;I -->
+<g id="edge10" class="edge">
+<title>G&#45;&gt;I</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M306.22,-235.23C326.15,-213.12 349.31,-187.43 367.57,-167.17"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="369.83,-169.1 373.31,-160.8 365.41,-165.12 369.83,-169.1"/>
+<text text-anchor="middle" x="361" y="-188.94" font-family="Arial" font-size="16.00" fill="#334155">No</text>
+</g>
+<!-- T -->
+<g id="node11" class="node">
+<title>T</title>
+<ellipse fill="#d5e7ef" stroke="#167c80" stroke-width="2" cx="262.5" cy="-26.87" rx="45.92" ry="26.74"/>
+<text text-anchor="middle" x="262.5" y="-21.87" font-family="Arial" font-size="20.00" fill="#163338">End</text>
+</g>
+<!-- H&#45;&gt;T -->
+<g id="edge11" class="edge">
+<title>H&#45;&gt;T</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M165.47,-100.55C185.1,-85.85 208.7,-68.17 227.71,-53.93"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="229.73,-56.13 234.75,-48.65 226.16,-51.37 229.73,-56.13"/>
+</g>
+<!-- I&#45;&gt;T -->
+<g id="edge12" class="edge">
+<title>I&#45;&gt;T</title>
+<path fill="none" stroke="#475569" stroke-width="1.7" d="M360.24,-100.55C340.38,-85.78 316.49,-68.01 297.29,-53.74"/>
+<polygon fill="#475569" stroke="#475569" stroke-width="1.7" points="299.05,-51.34 290.45,-48.65 295.5,-56.11 299.05,-51.34"/>
+</g>
+</g>
 </svg>

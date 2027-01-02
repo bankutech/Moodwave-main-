@@ -20,13 +20,9 @@ Music discovery often separates playback from the way a listener feels. MoodWave
 
 ### System Architecture
 
-```mermaid
-flowchart TD
- A["Browser mood views"] --> B
- B["Shared playback and collection state"] --> C
- C["Express catalog and account routes"] --> D
- D["Database and authorized audio"]
-```
+![MoodWave workflow flowchart](docs/portfolio-architecture.svg)
+
+[View Mermaid source](docs/portfolio-architecture.mmd)
 
 ### Engineering Decisions
 
