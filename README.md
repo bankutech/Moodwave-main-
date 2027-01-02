@@ -20,8 +20,6 @@ Music discovery often separates playback from the way a listener feels. MoodWave
 
 ### System Architecture
 
-![MoodWave system architecture](docs/portfolio-architecture.svg)
-
 ```mermaid
 flowchart TD
  A["Browser mood views"] --> B
