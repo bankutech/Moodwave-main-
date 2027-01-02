@@ -1,5 +1,9 @@
 # MoodWave
 
+A browser music player and mood discovery workspace, with a Web Audio visualizer and interactive local instrument scenes.
+
+> **Scope:** The former Vercel hosting is retired. Use locally supplied or authorized music; the project does not grant rights to third-party audio.
+
 MoodWave is a web-based music player, mood discovery experience, Web Audio visualizer, and interactive 3D piano & guitar studio. It pairs a multi-page vanilla HTML/CSS/JS frontend with an Express 5 and MySQL backend, using local Three.js scenes and the Web Audio API for real-time audio visualization and instrument practice.
 
 ## Features
